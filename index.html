@@ -8,12 +8,13 @@
 <meta name="description" content="Quest Completer — simple Discord quest completion software.">
 
 <script>
-  const isMobileDevice =
-    /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent);
+/* Detect phones and tablets */
+const isMobileDevice =
+  /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-  if (isMobileDevice) {
-    document.documentElement.classList.add("mobile-device");
-  }
+if (isMobileDevice) {
+  document.documentElement.classList.add("mobile-device");
+}
 </script>
 
 <style>
@@ -85,7 +86,7 @@ nav {
 
 .hero {
   text-align: center;
-  padding: 125px 15px 75px;
+  padding: 125px 15px 100px;
 }
 
 .tag {
@@ -154,9 +155,9 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-top: 28px;
-  padding: 11px 16px;
-  background: #0c0c0c;
+  margin-top: 27px;
+  padding: 10px 15px;
+  background: #101010;
   border: 1px solid #252525;
   border-radius: 30px;
   color: #aaa;
@@ -166,23 +167,17 @@ h1 {
 .online-dot {
   width: 8px;
   height: 8px;
-  background: #39d878;
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(57,216,120,.5);
+  background: #35d477;
+  box-shadow: 0 0 10px #35d47780;
 }
 
-.online-number {
+.online-counter strong {
   color: white;
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.demo-label {
-  color: #666;
-  font-size: 9px;
-  letter-spacing: 1px;
-  margin-left: 3px;
-}
+/* SECTIONS */
 
 section { padding: 65px 0; }
 
@@ -275,7 +270,7 @@ section { padding: 65px 0; }
   margin-top: 17px;
 }
 
-/* VIDEO */
+/* TUTORIAL */
 
 .video-notice {
   max-width: 850px;
@@ -419,70 +414,139 @@ footer {
   margin-top: 50px;
 }
 
-/* MOBILE ACCESS DENIED */
+/* MOBILE ACCESS DENIED SCREEN */
 
 #mobile-block {
   display: none;
 }
 
-html.mobile-device,
-html.mobile-device body {
-  min-height: 100%;
-  background: #050505;
-}
-
-html.mobile-device body {
-  background-image: none;
-}
-
-html.mobile-device body > .container {
+html.mobile-device .container {
   display: none !important;
 }
 
 html.mobile-device #mobile-block {
+  display: flex;
+}
+
+#mobile-block {
   position: fixed;
   inset: 0;
   z-index: 999999;
-  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 25px;
+  background-color: #050505;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 45px 45px;
   align-items: center;
   justify-content: center;
-  padding: 25px;
-  background: #050505;
-  color: white;
   text-align: center;
 }
 
 .mobile-content {
   width: 100%;
-  max-width: 400px;
+  max-width: 430px;
 }
 
 .mobile-icon {
-  font-size: 38px;
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 25px;
+  border: 1px solid #333;
+  background: #111;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  color: #ddd;
+}
+
+.mobile-label {
   color: #888;
-  margin-bottom: 25px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-bottom: 13px;
 }
 
 .mobile-content h1 {
-  font-size: 29px;
-  letter-spacing: 1px;
+  font-size: 35px;
+  letter-spacing: -1.5px;
+  margin-bottom: 15px;
+}
+
+.mobile-description {
+  color: #999;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+/* COUNTDOWN */
+
+.countdown-box {
+  background: #0d0d0d;
+  border: 1px solid #292929;
+  border-radius: 13px;
+  padding: 22px 14px;
+  margin-bottom: 25px;
+}
+
+.countdown-title {
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
   margin-bottom: 18px;
 }
 
-.mobile-content p {
-  color: #999;
-  font-size: 14px;
-  line-height: 1.9;
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.countdown-unit {
+  min-width: 0;
+  background: #171717;
+  border: 1px solid #292929;
+  border-radius: 8px;
+  padding: 13px 4px;
+}
+
+.countdown-number {
+  display: block;
+  color: white;
+  font-size: clamp(23px, 7vw, 32px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-unit span:last-child {
+  display: block;
+  color: #777;
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-top: 5px;
+}
+
+.countdown-finished {
+  color: #eee;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
 }
 
 .mobile-discord {
   display: inline-block;
-  margin-top: 25px;
-  padding: 13px 22px;
+  width: 100%;
+  padding: 14px 20px;
   background: white;
   color: black;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   transition: .2s;
 }
@@ -491,6 +555,14 @@ html.mobile-device #mobile-block {
   background: #ddd;
   transform: translateY(-2px);
 }
+
+.mobile-footer {
+  color: #555;
+  font-size: 11px;
+  margin-top: 25px;
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 700px) {
   nav {
@@ -515,33 +587,63 @@ html.mobile-device #mobile-block {
 
 <body>
 
-<!-- MOBILE ACCESS DENIED SCREEN -->
+<!-- MOBILE SCREEN -->
 <div id="mobile-block">
   <div class="mobile-content">
+
     <div class="mobile-icon">◈</div>
+
+    <div class="mobile-label">QUEST COMPLETER</div>
 
     <h1>ACCESS DENIED</h1>
 
-    <p>
+    <p class="mobile-description">
       Please switch to PC to view this site.
-      <br>
-      Mobile support coming soon.
+      Mobile support is coming soon.
     </p>
 
-    <p style="margin-top: 12px;">
-      Join our Discord server for future updates.
-    </p>
+    <div class="countdown-box">
+      <div class="countdown-title">MOBILE SUPPORT IN:</div>
+
+      <div class="countdown" id="countdown">
+        <div class="countdown-unit">
+          <span class="countdown-number" id="days">00</span>
+          <span>DAYS</span>
+        </div>
+
+        <div class="countdown-unit">
+          <span class="countdown-number" id="hours">00</span>
+          <span>HOURS</span>
+        </div>
+
+        <div class="countdown-unit">
+          <span class="countdown-number" id="minutes">00</span>
+          <span>MINUTES</span>
+        </div>
+
+        <div class="countdown-unit">
+          <span class="countdown-number" id="seconds">00</span>
+          <span>SECONDS</span>
+        </div>
+      </div>
+    </div>
 
     <a
       class="mobile-discord"
       href="https://discord.gg/2bcUT7e6jA"
       target="_blank"
       rel="noopener noreferrer">
-      JOIN OUR DISCORD ↗
+      Join our Discord ↗
     </a>
+
+    <div class="mobile-footer">
+      © 2026 Quest Completer. All rights reserved.
+    </div>
+
   </div>
 </div>
 
+<!-- DESKTOP WEBSITE -->
 <div class="container">
 
 <nav>
@@ -554,7 +656,6 @@ html.mobile-device #mobile-block {
     <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
     <a href="#purchase">Purchase</a>
-
     <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
     <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
@@ -579,9 +680,9 @@ html.mobile-device #mobile-block {
 
     <div class="online-counter">
       <span class="online-dot"></span>
-      <span>ONLINE RIGHT NOW</span>
-      <span class="online-number" id="online-number">842</span>
-      <span class="demo-label">DEMO</span>
+      <strong id="online-count">842</strong>
+      <span>online right now</span>
+      <span style="color:#555;">· DEMO</span>
     </div>
   </div>
 
@@ -614,7 +715,6 @@ html.mobile-device #mobile-block {
   <section id="notices">
     <h2 class="section-title" id="notices-heading">Announcements</h2>
     <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
-
     <div class="notices-grid" id="notices-grid"></div>
   </section>
 
@@ -680,7 +780,7 @@ html.mobile-device #mobile-block {
 <script>
 
 /* ==================================================
-   EASY EDIT ANNOUNCEMENTS SECTION
+   EASY EDIT ANNOUNCEMENTS
    ================================================== */
 
 const noticesTitle = "Announcements";
@@ -800,40 +900,73 @@ notices.forEach(notice => {
 });
 
 
-/* SIMULATED ONLINE COUNTER */
+/* ==================================================
+   MOBILE SUPPORT COUNTDOWN
 
-const onlineNumber = document.getElementById("online-number");
+   Deadline: December 17, 2026 at 11:59 AM.
+   Uses each visitor's local time.
+   ================================================== */
+
+const launchDate = new Date(2026, 11, 17, 11, 59, 0);
+
+function updateCountdown() {
+  const now = new Date();
+  const remaining = launchDate.getTime() - now.getTime();
+
+  const countdown = document.getElementById("countdown");
+
+  if (remaining <= 0) {
+    countdown.innerHTML =
+      '<div class="countdown-finished" style="grid-column:1/-1;">Mobile support is here!</div>';
+    return;
+  }
+
+  const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((remaining / (1000 * 60)) % 60);
+  const seconds = Math.floor((remaining / 1000) % 60);
+
+  document.getElementById("days").textContent =
+    String(days).padStart(2, "0");
+
+  document.getElementById("hours").textContent =
+    String(hours).padStart(2, "0");
+
+  document.getElementById("minutes").textContent =
+    String(minutes).padStart(2, "0");
+
+  document.getElementById("seconds").textContent =
+    String(seconds).padStart(2, "0");
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+
+/* ==================================================
+   DEMO ONLINE COUNTER
+
+   This is a simulated number, not real analytics.
+   ================================================== */
+
+const onlineCount = document.getElementById("online-count");
 
 let currentOnline = 842;
 
-function changeOnlineNumber() {
-  const target = Math.floor(Math.random() * (1400 - 400 + 1)) + 400;
-  const start = currentOnline;
-  const difference = target - start;
-  const duration = 15000 + Math.random() * 10000;
-  const startTime = performance.now();
+function changeOnlineCount() {
+  const change = Math.floor(Math.random() * 31) - 15;
 
-  function animate(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = progress * progress * (3 - 2 * progress);
+  currentOnline += change;
+  currentOnline = Math.max(400, Math.min(1400, currentOnline));
 
-    const value = Math.round(start + difference * eased);
-    onlineNumber.textContent = value.toLocaleString();
+  onlineCount.textContent = currentOnline.toLocaleString();
 
-    if (progress < 1) {
-      requestAnimationFrame(animate);
-    } else {
-      currentOnline = target;
-      setTimeout(changeOnlineNumber, 5000 + Math.random() * 10000);
-    }
-  }
-
-  requestAnimationFrame(animate);
+  const nextUpdate = 15000 + Math.random() * 10000;
+  setTimeout(changeOnlineCount, nextUpdate);
 }
 
-setTimeout(changeOnlineNumber, 3000);
+setTimeout(changeOnlineCount, 15000);
 
 </script>
-
 </body>
 </html>
