@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quest Completer</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050505;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(#ffffff08 1px, transparent 1px),
+      linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+nav {
+    max-width: 1160px;
+    margin: auto;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.links {
+    display: flex;
+    gap: 25px;
+    background: #111;
+    border: 1px solid #252525;
+    padding: 13px 22px;
+    border-radius: 30px;
+}
+
+.links a {
+    color: #aaa;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.links a:hover {
+    color: white;
+}
+
+.discord {
+    color: white;
+    background: #111;
+    border: 1px solid #292929;
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.hero {
+    text-align: center;
+    padding: 125px 20px 100px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid #303030;
+    border-radius: 30px;
+    color: #aaa;
+    font-size: 13px;
+    margin-bottom: 35px;
+}
+
+h1 {
+    font-size: clamp(48px, 8vw, 76px);
+    letter-spacing: -4px;
+    line-height: 1.05;
+    margin-bottom: 25px;
+}
+
+.description {
+    color: #aaa;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 540px;
+    margin: auto;
+}
+
+.buttons {
+    margin-top: 35px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn {
+    padding: 16px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.primary {
+    background: white;
+    color: black;
+}
+
+.secondary {
+    background: #111;
+    border: 1px solid #292929;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+}
+
+.features {
+    max-width: 1160px;
+    margin: 0 auto 80px;
+    padding: 35px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    background: #0a0a0a;
+    border: 1px solid #222;
+    border-radius: 25px;
+}
+
+.feature h2 {
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.feature p {
+    color: #999;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+@media(max-width: 700px) {
+    nav {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .features {
+        margin: 0 15px 50px;
+        grid-template-columns: 1fr;
+    }
+    .hero {
+        padding-top: 90px;
+    }
+}
+</style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">◈ Quest Completer</div>
+
+    <div class="links">
+        <a href="#">Home</a>
+        <a href="#about">About</a>
+        <a href="#download">Download</a>
+        <a href="#help">Help</a>
+    </div>
+
+    <a class="discord" href="#help">Join Discord</a>
+</nav>
+
+<section class="hero">
+    <div class="tag">✦ Introducing Quest Completer</div>
+
+    <h1>Quest completion,<br>made simple.</h1>
+
+    <p class="description">
+        Meet Quest Completer. A simple and lightweight
+        application with an easy-to-use interface.
+    </p>
+
+    <div class="buttons">
+        <a href="#download" class="btn primary">
+            Download Quest Completer →
+        </a>
+        <a href="#about" class="btn secondary">
+            Learn More
+        </a>
+    </div>
+</section>
+
+<section class="features" id="about">
+    <div class="feature">
+        <h2>Simple and lightweight</h2>
+        <p>
+            An easy-to-use interface designed to keep
+            everything simple and accessible.
+        </p>
+    </div>
+
+    <div class="feature">
+        <h2>Quest Completer</h2>
+        <p>
+            Learn more about the application, its features,
+            supported versions and updates.
+        </p>
+    </div>
+
+    <div class="feature" id="download">
+        <h2>Latest Download</h2>
+        <p>
+            Get the latest version of Quest Completer.
+            Downloads and version information will be available here.
+        </p>
+    </div>
+
+    <div class="feature" id="help">
+        <h2>Need Help?</h2>
+        <p>
+            Visit our community for support, announcements
+            and updates.
+        </p>
+    </div>
+</section>
+
+</body>
+</html>
