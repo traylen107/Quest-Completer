@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,10 +7,24 @@
 <meta name="description" content="Quest Completer — simple Discord quest completion software.">
 
 <script>
+/* DEVICE DETECTION + SAVED MOBILE ACCESS */
 const ua = navigator.userAgent;
 const isAndroid = /Android/i.test(ua);
 const isIPhone = /iPhone|iPad|iPod/i.test(ua);
 const isMobile = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
+
+let savedExpiry = 0;
+
+try {
+  savedExpiry = Number(localStorage.getItem("qc_mobile_expiry") || 0);
+
+  if (savedExpiry && Date.now() >= savedExpiry) {
+    localStorage.removeItem("qc_mobile_expiry");
+    savedExpiry = 0;
+  }
+} catch (error) {
+  savedExpiry = 0;
+}
 
 document.documentElement.classList.add(
   isAndroid ? "android-device" :
@@ -21,6 +34,10 @@ document.documentElement.classList.add(
 
 if (isMobile) {
   document.documentElement.classList.add("mobile-device");
+
+  if (savedExpiry > Date.now()) {
+    document.documentElement.classList.add("mobile-unlocked");
+  }
 }
 </script>
 
@@ -51,10 +68,6 @@ a {
   text-decoration: none;
 }
 
-button, input {
-  font: inherit;
-}
-
 #particle-canvas {
   position: fixed;
   inset: 0;
@@ -64,18 +77,12 @@ button, input {
   pointer-events: none;
 }
 
-.android-device #particle-canvas {
-  display: none;
-}
-
 .container {
   position: relative;
   z-index: 1;
   width: min(1100px, 90%);
   margin: auto;
 }
-
-/* NAVIGATION */
 
 nav {
   min-height: 82px;
@@ -89,7 +96,6 @@ nav {
 .logo {
   font-size: 19px;
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .logo span {
@@ -115,13 +121,12 @@ nav {
   padding: 10px 14px;
   border-radius: 8px;
   color: white !important;
+  transition: .2s;
 }
 
 .social:hover {
   background: #252525;
 }
-
-/* HERO */
 
 .hero {
   text-align: center;
@@ -131,7 +136,7 @@ nav {
 .tag {
   display: inline-block;
   border: 1px solid #292929;
-  background: rgba(16,16,16,.8);
+  background: #101010;
   padding: 8px 14px;
   border-radius: 30px;
   color: #aaa;
@@ -190,8 +195,6 @@ h1 {
   background: #222;
 }
 
-/* SECTIONS */
-
 section {
   padding: 65px 0;
 }
@@ -209,8 +212,6 @@ section {
   margin-bottom: 38px;
 }
 
-/* CARDS */
-
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -224,19 +225,18 @@ section {
 .video-container {
   background: rgba(12,12,12,.88);
   backdrop-filter: blur(5px);
-  border: 1px solid #242424;
-  border-radius: 12px;
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .card {
+  border: 1px solid #202020;
+  border-radius: 12px;
   padding: 27px;
   transition: .2s;
 }
 
-.card:hover,
-.notice-card:hover,
-.purchase-card:hover {
-  border-color: #555;
+.card:hover {
+  border-color: #444;
   transform: translateY(-3px);
 }
 
@@ -246,15 +246,13 @@ section {
   color: #ddd;
 }
 
-.card h3,
-.notice-card h3 {
+.card h3 {
   font-size: 16px;
   margin-bottom: 10px;
 }
 
-.card p,
-.notice-card p {
-  color: #999;
+.card p {
+  color: #888;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -268,12 +266,27 @@ section {
 }
 
 .notice-card {
+  border: 1px solid #242424;
+  border-radius: 12px;
   padding: 25px;
+  transition: .2s;
+}
+
+.notice-card:hover {
+  border-color: #444;
+  transform: translateY(-2px);
+}
+
+.notice-card h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
 }
 
 .notice-card p {
-  white-space: pre-line;
+  color: #999;
   font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-line;
 }
 
 .notice-author {
@@ -289,7 +302,7 @@ section {
   max-width: 850px;
   margin: 0 auto 18px;
   padding: 15px 18px;
-  background: rgba(16,16,16,.9);
+  background: #101010;
   border: 1px solid #303030;
   border-radius: 9px;
   color: #aaa;
@@ -304,6 +317,8 @@ section {
 .video-container {
   max-width: 850px;
   margin: auto;
+  border: 1px solid #242424;
+  border-radius: 14px;
   padding: 12px;
   overflow: hidden;
 }
@@ -322,6 +337,8 @@ section {
   max-width: 650px;
   margin: auto;
   text-align: center;
+  border: 1px solid #242424;
+  border-radius: 14px;
   padding: 40px 25px;
 }
 
@@ -359,8 +376,15 @@ section {
 .purchase-card {
   display: flex;
   flex-direction: column;
+  border: 1px solid #242424;
+  border-radius: 12px;
   padding: 25px;
   transition: .2s;
+}
+
+.purchase-card:hover {
+  border-color: #444;
+  transform: translateY(-3px);
 }
 
 .purchase-card h3 {
@@ -388,9 +412,11 @@ section {
   padding: 12px 16px;
   border-radius: 8px;
   background: #f0f0f0;
+  border: 1px solid #f0f0f0;
   color: #050505;
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .purchase-note {
@@ -408,10 +434,10 @@ section {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-top: 28px;
-  padding: 9px 14px;
-  border: 1px solid #252525;
-  background: rgba(15,15,15,.8);
+  padding: 10px 15px;
+  margin-top: 30px;
+  background: #101010;
+  border: 1px solid #292929;
   border-radius: 30px;
   color: #aaa;
   font-size: 12px;
@@ -420,9 +446,31 @@ section {
 .online-dot {
   width: 8px;
   height: 8px;
+  background: #65e68a;
   border-radius: 50%;
-  background: #62e98b;
-  box-shadow: 0 0 10px #62e98b;
+  box-shadow: 0 0 10px #65e68a;
+  animation: onlinePulse 1.8s infinite;
+}
+
+@keyframes onlinePulse {
+  50% {
+    opacity: .4;
+    box-shadow: 0 0 3px #65e68a;
+  }
+}
+
+/* MOBILE SUPPORT COUNTDOWN */
+
+.launch-countdown {
+  margin-top: 22px;
+  color: #777;
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.launch-countdown strong {
+  color: white;
+  font-variant-numeric: tabular-nums;
 }
 
 /* FOOTER */
@@ -436,208 +484,230 @@ footer {
   margin-top: 50px;
 }
 
-/* MOBILE ACCESS GATE */
+/* MOBILE ACCESS TIMER */
+
+#access-timer {
+  display: none;
+  position: fixed;
+  z-index: 50;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 11px 17px;
+  border: 1px solid #333;
+  border-radius: 30px;
+  background: rgba(12,12,12,.94);
+  color: #aaa;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 8px 30px rgba(0,0,0,.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+#access-timer strong {
+  color: white;
+  font-variant-numeric: tabular-nums;
+  margin-left: 5px;
+}
+
+#access-timer.warning {
+  border-color: #8c3434;
+  color: #ff9999;
+}
+
+#access-timer.warning strong {
+  color: #ff7777;
+}
+
+.mobile-device.mobile-unlocked #access-timer {
+  display: block;
+}
+
+/* MOBILE ACCESS SCREEN */
 
 #mobile-gate {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background:
-    radial-gradient(ellipse at top, #171717 0%, #050505 65%);
+  z-index: 1000;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  overflow-y: auto;
+  padding: 25px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), transparent 45%),
+    #050505;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .mobile-device:not(.mobile-unlocked) #mobile-gate {
   display: flex;
 }
 
-.mobile-device:not(.mobile-unlocked) .container {
-  display: none;
-}
-
+.mobile-device:not(.mobile-unlocked) .container,
 .mobile-device:not(.mobile-unlocked) #particle-canvas {
   display: none;
 }
 
 .gate-card {
   width: 100%;
-  max-width: 470px;
-  padding: 35px 25px;
+  max-width: 390px;
   text-align: center;
-  background: rgba(13,13,13,.96);
-  border: 1px solid #303030;
-  border-radius: 16px;
-  box-shadow: 0 20px 80px rgba(0,0,0,.6);
+  padding: 35px 25px;
+  background: rgba(13,13,13,.94);
+  border: 1px solid #292929;
+  border-radius: 18px;
+  box-shadow: 0 20px 70px rgba(0,0,0,.5);
+  animation: gateAppear .7s ease both;
+}
+
+@keyframes gateAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .gate-logo {
-  font-size: 19px;
-  font-weight: 700;
-  margin-bottom: 35px;
+  font-size: 35px;
+  color: #aaa;
+  margin-bottom: 18px;
 }
 
-.gate-logo span {
-  color: #888;
-  margin-right: 8px;
-}
-
-.gate-warning {
-  display: inline-block;
-  color: #ff8585;
-  background: rgba(255,70,70,.08);
-  border: 1px solid rgba(255,100,100,.2);
-  border-radius: 30px;
-  padding: 8px 13px;
-  font-size: 10px;
-  letter-spacing: 1.4px;
-  margin-bottom: 23px;
-}
-
-.gate-card h1 {
-  font-size: 42px;
-  letter-spacing: -2px;
-  margin-bottom: 15px;
-}
-
-.gate-card > p {
-  color: #999;
-  font-size: 13px;
-  line-height: 1.8;
-  margin-bottom: 25px;
-}
-
-.countdown-box {
-  background: #090909;
-  border: 1px solid #262626;
-  border-radius: 12px;
-  padding: 17px 10px;
-  margin-bottom: 23px;
-}
-
-.countdown-label {
-  color: #888;
-  font-size: 11px;
-  margin-bottom: 15px;
-}
-
-.countdown {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-}
-
-.time-unit {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.time-unit strong {
-  font-size: 23px;
-  font-variant-numeric: tabular-nums;
-}
-
-.time-unit span {
-  font-size: 9px;
-  color: #777;
-}
-
-.key-input {
-  width: 100%;
-  padding: 15px;
-  background: #080808;
-  border: 1px solid #333;
-  border-radius: 8px;
-  outline: none;
-  color: white;
-  font-size: 14px;
-  text-align: center;
+.gate-card h2 {
+  font-size: 25px;
   margin-bottom: 12px;
 }
 
-.key-input:focus {
-  border-color: #888;
+.gate-card p {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 22px;
 }
 
-.key-input::placeholder {
-  color: #666;
-}
-
-.unlock-button {
+.gate-input {
   width: 100%;
   padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid #333;
+  border-radius: 9px;
+  outline: none;
+  background: #080808;
+  color: white;
+  font-size: 14px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.gate-input:focus {
+  border-color: #777;
+}
+
+.gate-button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
   background: white;
   color: black;
-  border: 0;
-  border-radius: 8px;
-  font-size: 13px;
   font-weight: 700;
+  font-size: 14px;
   cursor: pointer;
   transition: .2s;
 }
 
-.unlock-button:hover {
-  background: #ddd;
-  transform: translateY(-2px);
+.gate-button:active {
+  transform: scale(.98);
 }
 
-#key-message {
+.gate-message {
   min-height: 20px;
-  margin: 12px 0 5px;
+  margin-top: 14px;
   font-size: 12px;
+  color: #ff7777;
 }
 
-.gate-discord {
-  display: inline-block;
-  color: #888;
-  font-size: 12px;
-  margin-top: 15px;
+.gate-footer {
+  margin-top: 25px;
+  color: #555;
+  font-size: 11px;
 }
 
-.gate-discord:hover {
-  color: white;
+/* UNLOCK TRANSITION */
+
+#mobile-gate.gate-exiting {
+  display: flex !important;
+  pointer-events: none;
+  animation: gateExit .85s cubic-bezier(.7,0,.2,1) forwards;
 }
 
-/* MOBILE RESPONSIVENESS */
+@keyframes gateExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  55% {
+    opacity: .7;
+    transform: translateY(-25px) scale(.98);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100vh) scale(.94);
+    filter: blur(8px);
+  }
+}
 
-@media (max-width: 850px) {
+.mobile-device.mobile-unlocked .container.site-entering {
+  animation: siteEnter 1s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes siteEnter {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ANDROID PERFORMANCE */
+
+.android-device #particle-canvas {
+  display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
   nav {
-    flex-direction: column;
-    justify-content: center;
-    padding: 22px 0;
+    padding: 20px 0;
+    flex-wrap: wrap;
   }
 
   .nav-links {
-    justify-content: center;
+    gap: 10px;
     flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .cards,
-  .purchase-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .container {
-    width: 92%;
+    font-size: 12px;
   }
 
   .hero {
-    padding: 85px 5px 65px;
+    padding: 90px 10px 65px;
   }
 
   h1 {
-    font-size: 43px;
-  }
-
-  section {
-    padding: 45px 0;
+    letter-spacing: -2px;
   }
 
   .cards,
@@ -646,27 +716,18 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .nav-links {
-    font-size: 12px;
-    gap: 10px;
-  }
-
-  .social {
-    padding: 8px 10px;
-  }
-
-  .gate-card {
-    padding: 28px 19px;
-  }
-
-  .gate-card h1 {
-    font-size: 37px;
+  section {
+    padding: 48px 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }
 </style>
@@ -676,79 +737,39 @@ footer {
 
 <canvas id="particle-canvas"></canvas>
 
-<!-- MOBILE ACCESS SCREEN -->
-
+<!-- MOBILE ACCESS GATE -->
 <div id="mobile-gate">
   <div class="gate-card">
-
-    <div class="gate-logo">
-      <span>◈</span> Quest Completer
-    </div>
-
-    <div class="gate-warning">MOBILE ACCESS RESTRICTED</div>
-
-    <h1>Access Denied</h1>
-
+    <div class="gate-logo">◈</div>
+    <h2>Mobile Early Access</h2>
     <p>
-      Mobile support is coming soon.
-      Please switch to a PC to view the full website.
-      Have an early access key? Enter it below.
+      Mobile support is currently in early access.
+      Enter your access key below to unlock the mobile website for one hour.
     </p>
 
-    <div class="countdown-box">
-      <div class="countdown-label">Mobile support in:</div>
-
-      <div class="countdown">
-        <div class="time-unit">
-          <strong id="days">00</strong>
-          <span>Days</span>
-        </div>
-
-        <div class="time-unit">
-          <strong id="hours">00</strong>
-          <span>Hours</span>
-        </div>
-
-        <div class="time-unit">
-          <strong id="minutes">00</strong>
-          <span>Minutes</span>
-        </div>
-
-        <div class="time-unit">
-          <strong id="seconds">00</strong>
-          <span>Seconds</span>
-        </div>
-      </div>
-    </div>
-
     <input
-      class="key-input"
       id="early-access-key"
-      type="text"
-      placeholder="Enter your early access key"
+      class="gate-input"
+      type="password"
+      placeholder="Enter your access key"
       autocomplete="off"
-      autocapitalize="characters"
+      spellcheck="false"
     >
 
-    <button class="unlock-button" id="unlock-button">
+    <button id="unlock-button" class="gate-button">
       Unlock Mobile Access →
     </button>
 
-    <p id="key-message" aria-live="polite"></p>
+    <div id="key-message" class="gate-message"></div>
 
-    <a
-      class="gate-discord"
-      href="https://discord.gg/2bcUT7e6jA"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Join our Discord for updates ↗
-    </a>
-
+    <div class="gate-footer">
+      Quest Completer · Mobile Early Access
+    </div>
   </div>
 </div>
 
-<div class="container">
+<!-- MAIN WEBSITE -->
+<div class="container" id="site-container">
 
 <nav>
   <a class="logo" href="#"><span>◈</span>Quest Completer</a>
@@ -761,24 +782,15 @@ footer {
     <a href="#download">Download</a>
     <a href="#purchase">Purchase</a>
 
-    <a class="social"
-       href="https://discord.gg/2bcUT7e6jA"
-       target="_blank"
-       rel="noopener noreferrer">Discord ↗</a>
-
-    <a class="social"
-       href="https://www.youtube.com/@EXPLO1TS"
-       target="_blank"
-       rel="noopener noreferrer">YouTube ↗</a>
+    <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+    <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
 </nav>
 
 <main>
 
   <!-- HERO -->
-
   <div class="hero">
-
     <div class="tag">Introducing Quest Completer</div>
 
     <h1>Quest completion,<br>made simple.</h1>
@@ -789,102 +801,65 @@ footer {
     </p>
 
     <div class="buttons">
-      <a class="btn primary"
-         href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
-        Download now →
-      </a>
-
-      <a class="btn secondary" href="#about">
-        Learn more
-      </a>
+      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download now →</a>
+      <a class="btn secondary" href="#about">Learn more</a>
     </div>
 
     <div class="online-counter">
       <span class="online-dot"></span>
-      <span>
-        <strong id="online-count">842</strong>
-        ONLINE RIGHT NOW
-      </span>
+      <span>ONLINE RIGHT NOW</span>
+      <strong id="online-number">842</strong>
     </div>
 
-    <div style="color:#555;font-size:10px;margin-top:7px;">
-      Demo counter
+    <div class="launch-countdown">
+      Mobile support in: <strong id="launch-timer">Loading...</strong>
     </div>
-
   </div>
 
   <!-- ABOUT -->
-
   <section id="about">
-
     <h2 class="section-title">Why Quest Completer?</h2>
-
-    <p class="section-subtitle">
-      A straightforward experience from start to finish.
-    </p>
+    <p class="section-subtitle">A straightforward experience from start to finish.</p>
 
     <div class="cards">
-
       <div class="card">
         <div class="card-icon">◈</div>
         <h3>Simple Interface</h3>
-        <p>
-          We have a clean interface, hundreds of games,
-          and multiple added weekly.
-        </p>
+        <p>We have a clean interface, Hundreds of games, and multiple added weekly.</p>
       </div>
 
       <div class="card">
         <div class="card-icon">⚡</div>
         <h3>Easy Download</h3>
-        <p>
-          Easy download, no key systems, completely safe.
-        </p>
+        <p>Easy Download, No Key systems, Completely Safe</p>
       </div>
 
       <div class="card">
         <div class="card-icon">⬡</div>
         <h3>Community</h3>
-        <p>
-          Join the Discord for updates, announcements, and support.
-        </p>
+        <p>Join the Discord for updates, announcements, and support.</p>
       </div>
-
     </div>
   </section>
 
   <!-- ANNOUNCEMENTS -->
-
   <section id="notices">
-
-    <h2 class="section-title" id="notices-heading">
-      Announcements
-    </h2>
-
-    <p class="section-subtitle" id="notices-subtitle">
-      Messages, updates, and more.
-    </p>
+    <h2 class="section-title" id="notices-heading">Announcements</h2>
+    <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
 
     <div class="notices-grid" id="notices-grid"></div>
-
   </section>
 
   <!-- TUTORIAL -->
-
   <section id="tutorial">
-
     <h2 class="section-title">Video Tutorial</h2>
-
-    <p class="section-subtitle">
-      Watch the Quest Completer tutorial below.
-    </p>
+    <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
 
     <div class="video-notice">
       <strong>ⓘ Outdated tutorial:</strong>
-      This video was recorded before the Quest Completer website
-      was created. Some steps or visuals may look different from
-      the current version. Please use this website for the latest
-      download and updates.
+      This video was recorded before the Quest Completer website was created.
+      Some steps or visuals may look different from the current version.
+      Please use this website for the latest download and updates.
     </div>
 
     <div class="video-container">
@@ -897,57 +872,33 @@ footer {
         allowfullscreen>
       </iframe>
     </div>
-
   </section>
 
   <!-- DOWNLOAD -->
-
   <section id="download">
-
     <h2 class="section-title">Ready to get started?</h2>
-
-    <p class="section-subtitle">
-      Download the latest version.
-    </p>
+    <p class="section-subtitle">Download the latest version.</p>
 
     <div class="download-card">
-
       <div class="version">Version 1.2.2</div>
-
       <h3>Quest Completer</h3>
+      <p>Get the latest available release of Quest Completer.</p>
 
-      <p>
-        Get the latest available release of Quest Completer.
-      </p>
-
-      <a
-        class="btn primary"
-        href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
-        Download ZIP →
-      </a>
-
+      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download ZIP →</a>
     </div>
-
   </section>
 
   <!-- PURCHASE -->
-
   <section id="purchase">
-
     <h2 class="section-title">Purchase</h2>
-
-    <p class="section-subtitle">
-      Explore available extras and services.
-    </p>
+    <p class="section-subtitle">Explore available extras and services.</p>
 
     <div class="purchase-grid" id="purchase-grid"></div>
 
     <p class="purchase-note">
-      Purchases are not enabled yet. Product details and checkout
-      links will be added here. Only use the official links
-      provided on this website.
+      Purchases are not enabled yet. Product details and checkout links will be added here.
+      Only use the official links provided on this website.
     </p>
-
   </section>
 
 </main>
@@ -958,101 +909,15 @@ footer {
 
 </div>
 
+<!-- MOBILE TIMER -->
+<div id="access-timer">
+  Access expires in:
+  <strong id="access-time">60:00</strong>
+</div>
+
 <script>
 /* ==================================================
-   MOBILE EARLY ACCESS
-   ================================================== */
-
-const VALID_MOBILE_KEY = "QC-EARLY-ACCESS-2026";
-
-function unlockMobile() {
-  const input = document.getElementById("early-access-key");
-  const message = document.getElementById("key-message");
-
-  const enteredKey = input.value.trim().toUpperCase();
-
-  if (enteredKey === VALID_MOBILE_KEY) {
-
-    try {
-      localStorage.setItem("qc_mobile_access", "granted");
-    } catch (error) {
-      console.warn("Could not save access:", error);
-    }
-
-    document.documentElement.classList.add("mobile-unlocked");
-
-    document.getElementById("mobile-gate").style.display = "none";
-
-    message.textContent = "Access granted!";
-    message.style.color = "#7dff9b";
-
-  } else {
-
-    message.textContent = "Invalid key. Please check your key.";
-    message.style.color = "#ff7777";
-
-  }
-}
-
-document.getElementById("unlock-button").addEventListener("click", unlockMobile);
-
-document.getElementById("early-access-key").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    unlockMobile();
-  }
-});
-
-/* REMEMBER UNLOCKED DEVICES */
-
-if (isMobile) {
-  try {
-    if (localStorage.getItem("qc_mobile_access") === "granted") {
-      document.documentElement.classList.add("mobile-unlocked");
-    }
-  } catch (error) {
-    console.warn("Could not read saved access:", error);
-  }
-}
-
-/* ==================================================
-   MOBILE COUNTDOWN
-   ================================================== */
-
-const launchDate = new Date(2026, 11, 17, 11, 59, 0);
-
-function updateCountdown() {
-
-  let remaining = Math.max(0, launchDate.getTime() - Date.now());
-
-  const days = Math.floor(remaining / 86400000);
-  remaining %= 86400000;
-
-  const hours = Math.floor(remaining / 3600000);
-  remaining %= 3600000;
-
-  const minutes = Math.floor(remaining / 60000);
-  remaining %= 60000;
-
-  const seconds = Math.floor(remaining / 1000);
-
-  document.getElementById("days").textContent =
-    String(days).padStart(2, "0");
-
-  document.getElementById("hours").textContent =
-    String(hours).padStart(2, "0");
-
-  document.getElementById("minutes").textContent =
-    String(minutes).padStart(2, "0");
-
-  document.getElementById("seconds").textContent =
-    String(seconds).padStart(2, "0");
-}
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-/* ==================================================
-   EDIT ANNOUNCEMENTS HERE
+   EASY EDIT ANNOUNCEMENTS
    ================================================== */
 
 const noticesTitle = "Announcements";
@@ -1071,8 +936,9 @@ const notices = [
   }
 ];
 
+
 /* ==================================================
-   EDIT PURCHASE ITEMS HERE
+   EASY EDIT PURCHASE SECTION
    ================================================== */
 
 const purchaseItems = [
@@ -1096,6 +962,46 @@ const purchaseItems = [
   }
 ];
 
+
+/* ==================================================
+   RENDER PURCHASE CARDS
+   ================================================== */
+
+const purchaseGrid = document.getElementById("purchase-grid");
+
+purchaseItems.forEach(item => {
+  const card = document.createElement("article");
+  card.className = "purchase-card";
+
+  const title = document.createElement("h3");
+  title.textContent = item.name;
+
+  const description = document.createElement("p");
+  description.textContent = item.description;
+
+  const price = document.createElement("div");
+  price.className = "purchase-price";
+  price.textContent = item.price;
+
+  const button = document.createElement("a");
+  button.className = "purchase-button";
+
+  if (item.checkoutUrl && item.checkoutUrl.trim()) {
+    button.href = item.checkoutUrl;
+    button.target = "_blank";
+    button.rel = "noopener noreferrer";
+    button.textContent = "Purchase →";
+  } else {
+    button.textContent = "Coming soon";
+    button.style.opacity = ".5";
+    button.style.pointerEvents = "none";
+  }
+
+  card.append(title, description, price, button);
+  purchaseGrid.appendChild(card);
+});
+
+
 /* ==================================================
    RENDER ANNOUNCEMENTS
    ================================================== */
@@ -1106,7 +1012,6 @@ document.getElementById("notices-subtitle").textContent = noticesSubtitle;
 const noticesGrid = document.getElementById("notices-grid");
 
 notices.forEach(notice => {
-
   const card = document.createElement("article");
   card.className = "notice-card";
 
@@ -1126,183 +1031,313 @@ notices.forEach(notice => {
   }
 
   noticesGrid.appendChild(card);
-
 });
 
+
 /* ==================================================
-   RENDER PURCHASE CARDS
+   MOBILE EARLY ACCESS
    ================================================== */
 
-const purchaseGrid = document.getElementById("purchase-grid");
+const VALID_MOBILE_KEY = "QC-EARLY-ACCESS-2026";
+const ACCESS_LENGTH = 60 * 60 * 1000;
 
-purchaseItems.forEach(item => {
+const gate = document.getElementById("mobile-gate");
+const keyInput = document.getElementById("early-access-key");
+const keyMessage = document.getElementById("key-message");
+const unlockButton = document.getElementById("unlock-button");
+const siteContainer = document.getElementById("site-container");
 
-  const card = document.createElement("article");
-  card.className = "purchase-card";
+function getSavedExpiry() {
+  try {
+    return Number(localStorage.getItem("qc_mobile_expiry") || 0);
+  } catch (error) {
+    return 0;
+  }
+}
 
-  const title = document.createElement("h3");
-  title.textContent = item.name;
+function saveExpiry(expiry) {
+  try {
+    localStorage.setItem("qc_mobile_expiry", String(expiry));
+  } catch (error) {
+    console.warn("Could not save mobile access timer:", error);
+  }
+}
 
-  const description = document.createElement("p");
-  description.textContent = item.description;
+function clearExpiry() {
+  try {
+    localStorage.removeItem("qc_mobile_expiry");
+  } catch (error) {
+    console.warn("Could not clear mobile access:", error);
+  }
+}
 
-  const price = document.createElement("div");
-  price.className = "purchase-price";
-  price.textContent = item.price;
+function unlockMobile() {
+  const enteredKey = keyInput.value.trim().toUpperCase();
 
-  const button = document.createElement("a");
-  button.className = "purchase-button";
-  button.href = item.checkoutUrl;
-  button.target = "_blank";
-  button.rel = "noopener noreferrer";
-  button.textContent = "Purchase →";
+  if (enteredKey !== VALID_MOBILE_KEY) {
+    keyMessage.textContent = "Invalid key. Please check your key.";
+    keyMessage.style.color = "#ff7777";
 
-  card.append(title, description, price, button);
-  purchaseGrid.appendChild(card);
+    keyInput.classList.remove("input-shake");
+    void keyInput.offsetWidth;
+    keyInput.classList.add("input-shake");
+    return;
+  }
 
+  const expiry = Date.now() + ACCESS_LENGTH;
+  saveExpiry(expiry);
+
+  document.documentElement.classList.add("mobile-unlocked");
+  siteContainer.classList.add("site-entering");
+
+  keyMessage.textContent = "Access granted! Welcome.";
+  keyMessage.style.color = "#7dff9b";
+
+  gate.classList.add("gate-exiting");
+
+  startAccessTimer();
+
+  setTimeout(() => {
+    gate.style.display = "none";
+    gate.classList.remove("gate-exiting");
+  }, 900);
+
+  setTimeout(() => {
+    siteContainer.classList.remove("site-entering");
+  }, 1200);
+}
+
+unlockButton.addEventListener("click", unlockMobile);
+
+keyInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    unlockMobile();
+  }
 });
 
+
 /* ==================================================
-   DEMO ONLINE COUNTER
+   ONE-HOUR ACCESS COUNTDOWN
+   ================================================== */
+
+let accessInterval = null;
+
+function formatTime(milliseconds) {
+  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return (
+    String(minutes).padStart(2, "0") +
+    ":" +
+    String(seconds).padStart(2, "0")
+  );
+}
+
+function lockMobile() {
+  clearExpiry();
+
+  if (accessInterval) {
+    clearInterval(accessInterval);
+    accessInterval = null;
+  }
+
+  document.documentElement.classList.remove("mobile-unlocked");
+
+  gate.style.display = "flex";
+  gate.classList.remove("gate-exiting");
+
+  keyInput.value = "";
+  keyMessage.textContent = "Your one-hour access has expired. Enter your key again.";
+  keyMessage.style.color = "#ff9999";
+
+  document.getElementById("access-time").textContent = "00:00";
+  document.getElementById("access-timer").classList.remove("warning");
+}
+
+function updateAccessTimer() {
+  if (!isMobile) return;
+
+  const expiry = getSavedExpiry();
+  const remaining = expiry - Date.now();
+
+  if (!expiry || remaining <= 0) {
+    lockMobile();
+    return;
+  }
+
+  document.getElementById("access-time").textContent = formatTime(remaining);
+
+  const timer = document.getElementById("access-timer");
+
+  if (remaining <= 60 * 1000) {
+    timer.classList.add("warning");
+  } else {
+    timer.classList.remove("warning");
+  }
+}
+
+function startAccessTimer() {
+  if (!isMobile) return;
+
+  if (accessInterval) {
+    clearInterval(accessInterval);
+  }
+
+  updateAccessTimer();
+  accessInterval = setInterval(updateAccessTimer, 1000);
+}
+
+/* Resume the saved timer after refreshing or reopening the page. */
+if (isMobile) {
+  if (getSavedExpiry() > Date.now()) {
+    startAccessTimer();
+  } else {
+    clearExpiry();
+  }
+}
+
+
+/* ==================================================
+   SIMULATED ONLINE COUNTER
    ================================================== */
 
 let onlineCount = 842;
 
 function updateOnlineCount() {
-
   onlineCount += Math.floor(Math.random() * 31) - 15;
   onlineCount = Math.max(400, Math.min(1400, onlineCount));
 
-  document.getElementById("online-count").textContent =
+  document.getElementById("online-number").textContent =
     onlineCount.toLocaleString();
-
-  setTimeout(updateOnlineCount, 15000 + Math.random() * 10000);
 }
 
-updateOnlineCount();
+setInterval(updateOnlineCount, 15000 + Math.random() * 10000);
+
+
+/* ==================================================
+   MOBILE SUPPORT LAUNCH COUNTDOWN
+   ================================================== */
+
+const launchDate = new Date(2026, 11, 17, 11, 59, 0);
+
+function updateLaunchCountdown() {
+  const now = new Date();
+  const distance = launchDate - now;
+
+  const output = document.getElementById("launch-timer");
+
+  if (distance <= 0) {
+    output.textContent = "Mobile support is here!";
+    return;
+  }
+
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((distance / (1000 * 60)) % 60);
+  const seconds = Math.floor((distance / 1000) % 60);
+
+  output.textContent =
+    `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+updateLaunchCountdown();
+setInterval(updateLaunchCountdown, 1000);
+
 
 /* ==================================================
    BACKGROUND PARTICLE ANIMATION
    ================================================== */
 
-(function() {
+const canvas = document.getElementById("particle-canvas");
+const ctx = canvas.getContext("2d");
 
-  const canvas = document.getElementById("particle-canvas");
-  const ctx = canvas.getContext("2d");
+let particles = [];
+let animationFrame;
 
-  if (
-    !canvas ||
-    !ctx ||
-    isAndroid ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return;
+const particleCount = isIPhone ? 22 : 85;
+const connectParticles = !isIPhone && !isAndroid;
+
+function resizeCanvas() {
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = window.innerWidth * pixelRatio;
+  canvas.height = window.innerHeight * pixelRatio;
+
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+}
+
+function createParticles() {
+  particles = [];
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - .5) * (isIPhone ? .25 : .5),
+      vy: (Math.random() - .5) * (isIPhone ? .25 : .5),
+      size: Math.random() * 2 + .5,
+      opacity: Math.random() * .5 + .15
+    });
   }
+}
 
-  let width;
-  let height;
-  let particles = [];
+function drawParticles() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-  const particleCount = isIPhone ? 22 : 85;
-  const connectDistance = isIPhone ? 0 : 135;
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
 
-  function resize() {
+    p.x += p.vx;
+    p.y += p.vy;
 
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (p.x < 0 || p.x > window.innerWidth) p.vx *= -1;
+    if (p.y < 0 || p.y > window.innerHeight) p.vy *= -1;
 
-    width = window.innerWidth;
-    height = window.innerHeight;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(220,220,220,${p.opacity})`;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = "rgba(255,255,255,.25)";
+    ctx.fill();
+    ctx.shadowBlur = 0;
 
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
+    if (connectParticles) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const other = particles[j];
+        const dx = p.x - other.x;
+        const dy = p.y - other.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
 
-    canvas.style.width = width + "px";
-    canvas.style.height = height + "px";
-
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  }
-
-  function createParticles() {
-
-    particles = [];
-
-    for (let i = 0; i < particleCount; i++) {
-
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - .5) * (isIPhone ? .25 : .55),
-        vy: (Math.random() - .5) * (isIPhone ? .25 : .55),
-        size: Math.random() * 1.8 + .5
-      });
-
+        if (distance < 115) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(other.x, other.y);
+          ctx.strokeStyle =
+            `rgba(180,180,180,${.12 * (1 - distance / 115)})`;
+          ctx.lineWidth = .6;
+          ctx.stroke();
+        }
+      }
     }
   }
 
-  function animate() {
+  animationFrame = requestAnimationFrame(drawParticles);
+}
 
-    ctx.clearRect(0, 0, width, height);
-
-    particles.forEach((p, i) => {
-
-      p.x += p.vx;
-      p.y += p.vy;
-
-      if (p.x < 0 || p.x > width) p.vx *= -1;
-      if (p.y < 0 || p.y > height) p.vy *= -1;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-
-      ctx.fillStyle = "rgba(220,220,220,.65)";
-      ctx.shadowBlur = isIPhone ? 0 : 8;
-      ctx.shadowColor = "white";
-
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      if (connectDistance > 0) {
-
-        for (let j = i + 1; j < particles.length; j++) {
-
-          const other = particles[j];
-
-          const dx = p.x - other.x;
-          const dy = p.y - other.y;
-
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < connectDistance) {
-
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(other.x, other.y);
-
-            ctx.strokeStyle =
-              `rgba(180,180,180,${.12 * (1 - distance / connectDistance)})`;
-
-            ctx.lineWidth = .7;
-            ctx.stroke();
-
-          }
-        }
-      }
-
-    });
-
-    requestAnimationFrame(animate);
-  }
-
-  resize();
+if (!isAndroid && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  resizeCanvas();
   createParticles();
-  animate();
+  drawParticles();
 
   window.addEventListener("resize", () => {
-    resize();
+    resizeCanvas();
     createParticles();
   });
-
-})();
+}
 </script>
 
 </body>
