@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -190,7 +189,7 @@ section { padding: 65px 0; }
   line-height: 1.7;
 }
 
-/* CUSTOM NOTICES SECTION */
+/* NOTICES SECTION */
 
 .notices-grid {
   display: grid;
@@ -230,6 +229,8 @@ section { padding: 65px 0; }
   margin-top: 17px;
 }
 
+/* VIDEO SECTION */
+
 .video-notice {
   max-width: 850px;
   margin: 0 auto 18px;
@@ -261,6 +262,8 @@ section { padding: 65px 0; }
   border: 0;
   border-radius: 8px;
 }
+
+/* DOWNLOAD SECTION */
 
 .download-card {
   max-width: 650px;
@@ -295,6 +298,72 @@ section { padding: 65px 0; }
   line-height: 1.6;
 }
 
+/* PURCHASE SECTION */
+
+.purchase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.purchase-card {
+  display: flex;
+  flex-direction: column;
+  background: #0c0c0c;
+  border: 1px solid #242424;
+  border-radius: 12px;
+  padding: 25px;
+  transition: .2s;
+}
+
+.purchase-card:hover {
+  border-color: #444;
+  transform: translateY(-3px);
+}
+
+.purchase-card h3 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.purchase-card p {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.purchase-price {
+  font-size: 23px;
+  font-weight: 700;
+  margin: 5px 0 18px;
+}
+
+.purchase-button {
+  display: block;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #171717;
+  border: 1px solid #333;
+  color: #777;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: not-allowed;
+}
+
+.purchase-note {
+  max-width: 720px;
+  margin: 22px auto 0;
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* FOOTER */
+
 footer {
   border-top: 1px solid #191919;
   padding: 27px 0;
@@ -303,6 +372,8 @@ footer {
   text-align: center;
   margin-top: 50px;
 }
+
+/* MOBILE */
 
 @media (max-width: 700px) {
   nav {
@@ -320,6 +391,7 @@ footer {
   h1 { letter-spacing: -2px; }
   .cards { grid-template-columns: 1fr; }
   .notices-grid { grid-template-columns: 1fr; }
+  .purchase-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -336,6 +408,7 @@ footer {
     <a href="#notices">Announcements</a>
     <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
+    <a href="#purchase">Purchase</a>
 
     <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
     <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
@@ -385,7 +458,7 @@ footer {
     </div>
   </section>
 
-  <!-- CUSTOMIZABLE NOTICES SECTION -->
+  <!-- CUSTOMIZABLE ANNOUNCEMENTS -->
   <section id="notices">
     <h2 class="section-title" id="notices-heading">Developer yappings</h2>
     <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
@@ -393,6 +466,7 @@ footer {
     <div class="notices-grid" id="notices-grid"></div>
   </section>
 
+  <!-- TUTORIAL -->
   <section id="tutorial">
     <h2 class="section-title">Video Tutorial</h2>
     <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
@@ -416,6 +490,7 @@ footer {
     </div>
   </section>
 
+  <!-- DOWNLOAD -->
   <section id="download">
     <h2 class="section-title">Ready to get started?</h2>
     <p class="section-subtitle">Download the latest version.</p>
@@ -429,6 +504,19 @@ footer {
     </div>
   </section>
 
+  <!-- PURCHASE -->
+  <section id="purchase">
+    <h2 class="section-title">Purchase</h2>
+    <p class="section-subtitle">Explore available extras and services.</p>
+
+    <div class="purchase-grid" id="purchase-grid"></div>
+
+    <p class="purchase-note">
+      Purchases are not enabled yet. Product details and checkout links will be added here.
+      Only use the official links provided on this website.
+    </p>
+  </section>
+
 </main>
 
 <footer>
@@ -440,10 +528,7 @@ footer {
 <script>
 
 /* ==================================================
-   EASY EDIT SECTION
-   Change the title, subtitle, and cards below.
-   Add as many cards as you want.
-   Delete a card by removing its entire { ... } block.
+   EASY EDIT ANNOUNCEMENTS SECTION
    ================================================== */
 
 const noticesTitle = "Announcements";
@@ -462,9 +547,82 @@ const notices = [
   }
 ];
 
+
+/* ==================================================
+   EASY EDIT PURCHASE SECTION
+
+   Change the product names, descriptions and prices.
+
+   Add your real checkout link to checkoutUrl when ready.
+   Leave it empty to show Coming soon.
+   ================================================== */
+
+const purchaseItems = [
+  {
+    name: "Product / Service 1",
+    description: "Add a description of what the buyer receives.",
+    price: "$0.00",
+    checkoutUrl: ""
+  },
+  {
+    name: "Product / Service 2",
+    description: "Explain what's included and any important details.",
+    price: "$0.00",
+    checkoutUrl: ""
+  },
+  {
+    name: "Product / Service 3",
+    description: "Replace this sample with another item whenever you want.",
+    price: "$0.00",
+    checkoutUrl: ""
+  }
+];
+
+/* PURCHASE DISPLAY CODE */
+
+const purchaseGrid = document.getElementById("purchase-grid");
+
+purchaseItems.forEach(item => {
+  const card = document.createElement("article");
+  card.className = "purchase-card";
+
+  const title = document.createElement("h3");
+  title.textContent = item.name;
+
+  const description = document.createElement("p");
+  description.textContent = item.description;
+
+  const price = document.createElement("div");
+  price.className = "purchase-price";
+  price.textContent = item.price;
+
+  const button = document.createElement("a");
+  button.className = "purchase-button";
+
+  if (item.checkoutUrl && item.checkoutUrl.trim()) {
+    button.href = item.checkoutUrl;
+    button.target = "_blank";
+    button.rel = "noopener noreferrer";
+    button.textContent = "Purchase →";
+    button.style.cursor = "pointer";
+    button.style.background = "#f0f0f0";
+    button.style.color = "#050505";
+    button.style.borderColor = "#f0f0f0";
+  } else {
+    button.textContent = "Coming soon";
+    button.setAttribute("aria-disabled", "true");
+  }
+
+  card.appendChild(title);
+  card.appendChild(description);
+  card.appendChild(price);
+  card.appendChild(button);
+  purchaseGrid.appendChild(card);
+});
+
+
 /* ==================================================
    WEBSITE DISPLAY CODE
-   You shouldn't need to edit anything below here.
    ================================================== */
 
 document.getElementById("notices-heading").textContent = noticesTitle;
