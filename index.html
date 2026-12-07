@@ -8,11 +8,18 @@
 <meta name="description" content="Quest Completer — simple Discord quest completion software.">
 
 <script>
-/* Detect phones and tablets */
-const isMobileDevice =
-  /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent);
+const ua = navigator.userAgent;
+const isAndroid = /Android/i.test(ua);
+const isIPhone = /iPhone|iPad|iPod/i.test(ua);
+const isMobile = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
 
-if (isMobileDevice) {
+document.documentElement.classList.add(
+  isAndroid ? "android-device" :
+  isIPhone ? "iphone-device" :
+  isMobile ? "other-mobile" : "pc-device"
+);
+
+if (isMobile) {
   document.documentElement.classList.add("mobile-device");
 }
 </script>
@@ -24,25 +31,153 @@ if (isMobileDevice) {
   box-sizing: border-box;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  background: #050505;
+}
 
 body {
   font-family: Arial, Helvetica, sans-serif;
   background: #050505;
   color: white;
   min-height: 100vh;
+  overflow-x: hidden;
   background-image:
     linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
   background-size: 45px 45px;
 }
 
-a { color: inherit; text-decoration: none; }
+/* =========================================
+   BACKGROUND ANIMATION
+   PC: layered moving ambient glows
+   iPhone: lighter, slower ambient glows
+   Android: no animation
+   ========================================= */
+
+#ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: transparent;
+}
+
+#ambient-background::before,
+#ambient-background::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0;
+  will-change: transform;
+}
+
+/* PC background */
+.pc-device #ambient-background::before {
+  width: 520px;
+  height: 520px;
+  top: -180px;
+  left: -140px;
+  background: radial-gradient(circle, rgba(70,70,90,.28), transparent 70%);
+  opacity: 1;
+  animation: pcGlowOne 18s ease-in-out infinite alternate;
+}
+
+.pc-device #ambient-background::after {
+  width: 600px;
+  height: 600px;
+  right: -220px;
+  bottom: -250px;
+  background: radial-gradient(circle, rgba(55,55,75,.24), transparent 70%);
+  opacity: 1;
+  animation: pcGlowTwo 22s ease-in-out infinite alternate;
+}
+
+@keyframes pcGlowOne {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(220px, 150px) scale(1.2); }
+  100% { transform: translate(80px, 300px) scale(.9); }
+}
+
+@keyframes pcGlowTwo {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-200px, -150px) scale(1.15); }
+  100% { transform: translate(-80px, -300px) scale(.9); }
+}
+
+/* iPhone background — lighter effect */
+.iphone-device #ambient-background::before {
+  width: 330px;
+  height: 330px;
+  top: -100px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(75,75,95,.22), transparent 70%);
+  opacity: 1;
+  filter: blur(65px);
+  animation: iphoneGlowOne 24s ease-in-out infinite alternate;
+}
+
+.iphone-device #ambient-background::after {
+  width: 350px;
+  height: 350px;
+  right: -150px;
+  bottom: -150px;
+  background: radial-gradient(circle, rgba(60,60,80,.18), transparent 70%);
+  opacity: 1;
+  filter: blur(65px);
+  animation: iphoneGlowTwo 28s ease-in-out infinite alternate;
+}
+
+@keyframes iphoneGlowOne {
+  from { transform: translate(0, 0); }
+  to { transform: translate(90px, 130px); }
+}
+
+@keyframes iphoneGlowTwo {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-90px, -120px); }
+}
+
+/* Android and other mobile devices stay static */
+.android-device #ambient-background::before,
+.android-device #ambient-background::after,
+.other-mobile #ambient-background::before,
+.other-mobile #ambient-background::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ambient-background::before,
+  #ambient-background::after {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Keep website content above the background */
+.container,
+#mobile-block {
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
 .container {
   width: min(1100px, 90%);
   margin: auto;
 }
+
+/* NAVIGATION */
 
 nav {
   min-height: 82px;
@@ -71,7 +206,9 @@ nav {
   font-size: 14px;
 }
 
-.nav-links a:hover { color: white; }
+.nav-links a:hover {
+  color: white;
+}
 
 .social {
   background: #171717;
@@ -82,7 +219,11 @@ nav {
   transition: .2s;
 }
 
-.social:hover { background: #252525; }
+.social:hover {
+  background: #252525;
+}
+
+/* HERO */
 
 .hero {
   text-align: center;
@@ -147,7 +288,9 @@ h1 {
   color: white;
 }
 
-.secondary:hover { background: #222; }
+.secondary:hover {
+  background: #222;
+}
 
 /* ONLINE COUNTER */
 
@@ -155,10 +298,10 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-top: 27px;
-  padding: 10px 15px;
-  background: #101010;
-  border: 1px solid #252525;
+  margin-top: 30px;
+  padding: 9px 14px;
+  border: 1px solid #242424;
+  background: rgba(12,12,12,.85);
   border-radius: 30px;
   color: #aaa;
   font-size: 12px;
@@ -167,19 +310,16 @@ h1 {
 .online-dot {
   width: 8px;
   height: 8px;
+  background: #42d879;
   border-radius: 50%;
-  background: #35d477;
-  box-shadow: 0 0 10px #35d47780;
-}
-
-.online-counter strong {
-  color: white;
-  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 10px rgba(66,216,121,.55);
 }
 
 /* SECTIONS */
 
-section { padding: 65px 0; }
+section {
+  padding: 65px 0;
+}
 
 .section-title {
   text-align: center;
@@ -194,6 +334,8 @@ section { padding: 65px 0; }
   margin-bottom: 38px;
 }
 
+/* ABOUT CARDS */
+
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -201,7 +343,7 @@ section { padding: 65px 0; }
 }
 
 .card {
-  background: #0c0c0c;
+  background: rgba(12,12,12,.9);
   border: 1px solid #202020;
   border-radius: 12px;
   padding: 27px;
@@ -239,7 +381,7 @@ section { padding: 65px 0; }
 }
 
 .notice-card {
-  background: #0c0c0c;
+  background: rgba(12,12,12,.9);
   border: 1px solid #242424;
   border-radius: 12px;
   padding: 25px;
@@ -270,13 +412,13 @@ section { padding: 65px 0; }
   margin-top: 17px;
 }
 
-/* TUTORIAL */
+/* VIDEO */
 
 .video-notice {
   max-width: 850px;
   margin: 0 auto 18px;
   padding: 15px 18px;
-  background: #101010;
+  background: rgba(16,16,16,.9);
   border: 1px solid #303030;
   border-radius: 9px;
   color: #aaa;
@@ -284,12 +426,14 @@ section { padding: 65px 0; }
   line-height: 1.6;
 }
 
-.video-notice strong { color: white; }
+.video-notice strong {
+  color: white;
+}
 
 .video-container {
   max-width: 850px;
   margin: auto;
-  background: #0c0c0c;
+  background: rgba(12,12,12,.9);
   border: 1px solid #242424;
   border-radius: 14px;
   padding: 12px;
@@ -310,7 +454,7 @@ section { padding: 65px 0; }
   max-width: 650px;
   margin: auto;
   text-align: center;
-  background: #0c0c0c;
+  background: rgba(12,12,12,.9);
   border: 1px solid #242424;
   border-radius: 14px;
   padding: 40px 25px;
@@ -350,7 +494,7 @@ section { padding: 65px 0; }
 .purchase-card {
   display: flex;
   flex-direction: column;
-  background: #0c0c0c;
+  background: rgba(12,12,12,.9);
   border: 1px solid #242424;
   border-radius: 12px;
   padding: 25px;
@@ -414,10 +558,14 @@ footer {
   margin-top: 50px;
 }
 
-/* MOBILE ACCESS DENIED SCREEN */
+/* MOBILE BLOCK SCREEN */
 
 #mobile-block {
   display: none;
+}
+
+html.mobile-device body {
+  background-color: #050505;
 }
 
 html.mobile-device .container {
@@ -426,80 +574,65 @@ html.mobile-device .container {
 
 html.mobile-device #mobile-block {
   display: flex;
-}
-
-#mobile-block {
-  position: fixed;
-  inset: 0;
-  z-index: 999999;
   min-height: 100vh;
-  min-height: 100dvh;
-  padding: 25px;
-  background-color: #050505;
-  background-image:
-    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-  background-size: 45px 45px;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.mobile-content {
   width: 100%;
-  max-width: 430px;
-}
-
-.mobile-icon {
-  width: 75px;
-  height: 75px;
-  margin: 0 auto 25px;
-  border: 1px solid #333;
-  background: #111;
-  border-radius: 18px;
-  display: flex;
+  padding: 30px 22px;
   align-items: center;
   justify-content: center;
-  font-size: 34px;
-  color: #ddd;
+  flex-direction: column;
+  text-align: center;
+  background: transparent;
 }
 
-.mobile-label {
-  color: #888;
-  font-size: 11px;
-  letter-spacing: 3px;
-  margin-bottom: 13px;
+.mobile-panel {
+  width: min(100%, 440px);
+  padding: 38px 25px;
+  background: rgba(10,10,10,.78);
+  border: 1px solid #292929;
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
 }
 
-.mobile-content h1 {
+.mobile-symbol {
   font-size: 35px;
-  letter-spacing: -1.5px;
+  color: #888;
+  margin-bottom: 20px;
+}
+
+.mobile-panel h1 {
+  font-size: 28px;
+  letter-spacing: 1px;
   margin-bottom: 15px;
 }
 
-.mobile-description {
+.mobile-panel p {
   color: #999;
   font-size: 14px;
   line-height: 1.8;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
 }
 
-/* COUNTDOWN */
-
-.countdown-box {
-  background: #0d0d0d;
-  border: 1px solid #292929;
-  border-radius: 13px;
-  padding: 22px 14px;
-  margin-bottom: 25px;
-}
-
-.countdown-title {
-  color: #aaa;
-  font-size: 12px;
+.mobile-discord {
+  display: inline-block;
+  padding: 13px 20px;
+  background: white;
+  color: black;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 700;
+  transition: .2s;
+}
+
+.mobile-discord:hover {
+  background: #ddd;
+}
+
+.countdown-heading {
+  color: #777;
+  font-size: 11px;
   letter-spacing: 2px;
-  margin-bottom: 18px;
+  margin-top: 30px;
+  margin-bottom: 14px;
 }
 
 .countdown {
@@ -509,57 +642,31 @@ html.mobile-device #mobile-block {
 }
 
 .countdown-unit {
-  min-width: 0;
-  background: #171717;
-  border: 1px solid #292929;
+  background: #141414;
+  border: 1px solid #262626;
   border-radius: 8px;
-  padding: 13px 4px;
+  padding: 12px 4px;
 }
 
-.countdown-number {
+.countdown-unit strong {
   display: block;
+  font-size: 22px;
   color: white;
-  font-size: clamp(23px, 7vw, 32px);
-  font-weight: 700;
+  margin-bottom: 5px;
   font-variant-numeric: tabular-nums;
 }
 
-.countdown-unit span:last-child {
-  display: block;
+.countdown-unit span {
   color: #777;
   font-size: 9px;
+  text-transform: uppercase;
   letter-spacing: 1px;
-  margin-top: 5px;
 }
 
 .countdown-finished {
-  color: #eee;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.mobile-discord {
-  display: inline-block;
-  width: 100%;
-  padding: 14px 20px;
-  background: white;
-  color: black;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  transition: .2s;
-}
-
-.mobile-discord:hover {
-  background: #ddd;
-  transform: translateY(-2px);
-}
-
-.mobile-footer {
-  color: #555;
-  font-size: 11px;
-  margin-top: 25px;
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 15px;
 }
 
 /* RESPONSIVE */
@@ -576,57 +683,38 @@ html.mobile-device #mobile-block {
     font-size: 12px;
   }
 
-  .hero { padding: 90px 10px 65px; }
-  h1 { letter-spacing: -2px; }
-  .cards { grid-template-columns: 1fr; }
-  .notices-grid { grid-template-columns: 1fr; }
-  .purchase-grid { grid-template-columns: 1fr; }
+  .hero {
+    padding: 90px 10px 65px;
+  }
+
+  h1 {
+    letter-spacing: -2px;
+  }
+
+  .cards,
+  .notices-grid,
+  .purchase-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<!-- MOBILE SCREEN -->
+<div id="ambient-background" aria-hidden="true"></div>
+
+<!-- MOBILE ACCESS SCREEN -->
 <div id="mobile-block">
-  <div class="mobile-content">
-
-    <div class="mobile-icon">◈</div>
-
-    <div class="mobile-label">QUEST COMPLETER</div>
+  <div class="mobile-panel">
+    <div class="mobile-symbol">◈</div>
 
     <h1>ACCESS DENIED</h1>
 
-    <p class="mobile-description">
+    <p>
       Please switch to PC to view this site.
       Mobile support is coming soon.
     </p>
-
-    <div class="countdown-box">
-      <div class="countdown-title">MOBILE SUPPORT IN:</div>
-
-      <div class="countdown" id="countdown">
-        <div class="countdown-unit">
-          <span class="countdown-number" id="days">00</span>
-          <span>DAYS</span>
-        </div>
-
-        <div class="countdown-unit">
-          <span class="countdown-number" id="hours">00</span>
-          <span>HOURS</span>
-        </div>
-
-        <div class="countdown-unit">
-          <span class="countdown-number" id="minutes">00</span>
-          <span>MINUTES</span>
-        </div>
-
-        <div class="countdown-unit">
-          <span class="countdown-number" id="seconds">00</span>
-          <span>SECONDS</span>
-        </div>
-      </div>
-    </div>
 
     <a
       class="mobile-discord"
@@ -636,14 +724,34 @@ html.mobile-device #mobile-block {
       Join our Discord ↗
     </a>
 
-    <div class="mobile-footer">
-      © 2026 Quest Completer. All rights reserved.
+    <div class="countdown-heading">MOBILE SUPPORT IN:</div>
+
+    <div class="countdown" id="countdown">
+      <div class="countdown-unit">
+        <strong id="days">--</strong>
+        <span>Days</span>
+      </div>
+
+      <div class="countdown-unit">
+        <strong id="hours">--</strong>
+        <span>Hours</span>
+      </div>
+
+      <div class="countdown-unit">
+        <strong id="minutes">--</strong>
+        <span>Minutes</span>
+      </div>
+
+      <div class="countdown-unit">
+        <strong id="seconds">--</strong>
+        <span>Seconds</span>
+      </div>
     </div>
 
+    <div id="countdown-finished" class="countdown-finished"></div>
   </div>
 </div>
 
-<!-- DESKTOP WEBSITE -->
 <div class="container">
 
 <nav>
@@ -656,6 +764,7 @@ html.mobile-device #mobile-block {
     <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
     <a href="#purchase">Purchase</a>
+
     <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
     <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
@@ -680,9 +789,7 @@ html.mobile-device #mobile-block {
 
     <div class="online-counter">
       <span class="online-dot"></span>
-      <strong id="online-count">842</strong>
-      <span>online right now</span>
-      <span style="color:#555;">· DEMO</span>
+      <span><strong id="online-count">842</strong> ONLINE RIGHT NOW</span>
     </div>
   </div>
 
@@ -711,10 +818,11 @@ html.mobile-device #mobile-block {
     </div>
   </section>
 
-  <!-- ANNOUNCEMENTS -->
+  <!-- CUSTOMIZABLE ANNOUNCEMENTS -->
   <section id="notices">
-    <h2 class="section-title" id="notices-heading">Announcements</h2>
+    <h2 class="section-title" id="notices-heading">Developer yappings</h2>
     <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
+
     <div class="notices-grid" id="notices-grid"></div>
   </section>
 
@@ -780,7 +888,7 @@ html.mobile-device #mobile-block {
 <script>
 
 /* ==================================================
-   EASY EDIT ANNOUNCEMENTS
+   EASY EDIT ANNOUNCEMENTS SECTION
    ================================================== */
 
 const noticesTitle = "Announcements";
@@ -802,6 +910,10 @@ const notices = [
 
 /* ==================================================
    EASY EDIT PURCHASE SECTION
+
+   These are prank links right now, not real payment
+   checkout links. Replace them with a real checkout
+   provider before accepting payments.
    ================================================== */
 
 const purchaseItems = [
@@ -826,7 +938,9 @@ const purchaseItems = [
 ];
 
 
-/* PURCHASE DISPLAY */
+/* ==================================================
+   PURCHASE DISPLAY CODE
+   ================================================== */
 
 const purchaseGrid = document.getElementById("purchase-grid");
 
@@ -869,7 +983,9 @@ purchaseItems.forEach(item => {
 });
 
 
-/* ANNOUNCEMENTS DISPLAY */
+/* ==================================================
+   ANNOUNCEMENTS DISPLAY CODE
+   ================================================== */
 
 document.getElementById("notices-heading").textContent = noticesTitle;
 document.getElementById("notices-subtitle").textContent = noticesSubtitle;
@@ -901,71 +1017,69 @@ notices.forEach(notice => {
 
 
 /* ==================================================
+   DEMO ONLINE COUNTER
+
+   This is a simulated display, not live visitor data.
+   ================================================== */
+
+const onlineCount = document.getElementById("online-count");
+
+function updateOnlineCount() {
+  const current = Number(onlineCount.textContent);
+  const change = Math.floor(Math.random() * 31) - 15;
+  const next = Math.max(400, Math.min(1400, current + change));
+
+  onlineCount.textContent = next.toLocaleString();
+}
+
+function scheduleOnlineUpdate() {
+  const delay = 15000 + Math.random() * 10000;
+
+  setTimeout(() => {
+    updateOnlineCount();
+    scheduleOnlineUpdate();
+  }, delay);
+}
+
+if (!document.documentElement.classList.contains("mobile-device")) {
+  scheduleOnlineUpdate();
+}
+
+
+/* ==================================================
    MOBILE SUPPORT COUNTDOWN
 
-   Deadline: December 17, 2026 at 11:59 AM.
-   Uses each visitor's local time.
+   Uses the visitor's local timezone.
    ================================================== */
 
 const launchDate = new Date(2026, 11, 17, 11, 59, 0);
 
 function updateCountdown() {
   const now = new Date();
-  const remaining = launchDate.getTime() - now.getTime();
+  const difference = launchDate.getTime() - now.getTime();
 
-  const countdown = document.getElementById("countdown");
-
-  if (remaining <= 0) {
-    countdown.innerHTML =
-      '<div class="countdown-finished" style="grid-column:1/-1;">Mobile support is here!</div>';
+  if (difference <= 0) {
+    document.getElementById("countdown").style.display = "none";
+    document.getElementById("countdown-finished").textContent =
+      "Mobile support is here!";
     return;
   }
 
-  const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((remaining / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((remaining / (1000 * 60)) % 60);
-  const seconds = Math.floor((remaining / 1000) % 60);
+  const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((difference / (1000 * 60)) % 60);
+  const seconds = Math.floor((difference / 1000) % 60);
 
-  document.getElementById("days").textContent =
-    String(days).padStart(2, "0");
-
-  document.getElementById("hours").textContent =
-    String(hours).padStart(2, "0");
-
-  document.getElementById("minutes").textContent =
-    String(minutes).padStart(2, "0");
-
-  document.getElementById("seconds").textContent =
-    String(seconds).padStart(2, "0");
+  document.getElementById("days").textContent = days;
+  document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+  document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+  document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
 }
 
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-
-/* ==================================================
-   DEMO ONLINE COUNTER
-
-   This is a simulated number, not real analytics.
-   ================================================== */
-
-const onlineCount = document.getElementById("online-count");
-
-let currentOnline = 842;
-
-function changeOnlineCount() {
-  const change = Math.floor(Math.random() * 31) - 15;
-
-  currentOnline += change;
-  currentOnline = Math.max(400, Math.min(1400, currentOnline));
-
-  onlineCount.textContent = currentOnline.toLocaleString();
-
-  const nextUpdate = 15000 + Math.random() * 10000;
-  setTimeout(changeOnlineCount, nextUpdate);
+if (document.documentElement.classList.contains("mobile-device")) {
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
 }
-
-setTimeout(changeOnlineCount, 15000);
 
 </script>
 </body>
