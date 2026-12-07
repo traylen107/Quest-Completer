@@ -18,7 +18,10 @@ document.documentElement.classList.add(
   isIPhone ? "iphone-device" :
   isMobile ? "other-mobile" : "pc-device"
 );
-if (isMobile) document.documentElement.classList.add("mobile-device");
+
+if (isMobile) {
+  document.documentElement.classList.add("mobile-device");
+}
 </script>
 
 <style>
@@ -28,7 +31,9 @@ if (isMobile) document.documentElement.classList.add("mobile-device");
   box-sizing: border-box;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   font-family: Arial, Helvetica, sans-serif;
@@ -41,7 +46,14 @@ body {
   background-size: 45px 45px;
 }
 
-a { color: inherit; text-decoration: none; }
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input {
+  font: inherit;
+}
 
 #particle-canvas {
   position: fixed;
@@ -52,12 +64,18 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 
+.android-device #particle-canvas {
+  display: none;
+}
+
 .container {
   position: relative;
   z-index: 1;
   width: min(1100px, 90%);
   margin: auto;
 }
+
+/* NAVIGATION */
 
 nav {
   min-height: 82px;
@@ -87,7 +105,9 @@ nav {
   font-size: 14px;
 }
 
-.nav-links a:hover { color: white; }
+.nav-links a:hover {
+  color: white;
+}
 
 .social {
   background: #171717;
@@ -97,7 +117,11 @@ nav {
   color: white !important;
 }
 
-.social:hover { background: #252525; }
+.social:hover {
+  background: #252525;
+}
+
+/* HERO */
 
 .hero {
   text-align: center;
@@ -162,9 +186,15 @@ h1 {
   color: white;
 }
 
-.secondary:hover { background: #222; }
+.secondary:hover {
+  background: #222;
+}
 
-section { padding: 65px 0; }
+/* SECTIONS */
+
+section {
+  padding: 65px 0;
+}
 
 .section-title {
   text-align: center;
@@ -179,13 +209,18 @@ section { padding: 65px 0; }
   margin-bottom: 38px;
 }
 
+/* CARDS */
+
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
-.card, .notice-card, .purchase-card, .download-card,
+.card,
+.notice-card,
+.purchase-card,
+.download-card,
 .video-container {
   background: rgba(12,12,12,.88);
   backdrop-filter: blur(5px);
@@ -198,7 +233,9 @@ section { padding: 65px 0; }
   transition: .2s;
 }
 
-.card:hover, .notice-card:hover, .purchase-card:hover {
+.card:hover,
+.notice-card:hover,
+.purchase-card:hover {
   border-color: #555;
   transform: translateY(-3px);
 }
@@ -209,16 +246,20 @@ section { padding: 65px 0; }
   color: #ddd;
 }
 
-.card h3, .notice-card h3 {
+.card h3,
+.notice-card h3 {
   font-size: 16px;
   margin-bottom: 10px;
 }
 
-.card p, .notice-card p {
+.card p,
+.notice-card p {
   color: #999;
   font-size: 13px;
   line-height: 1.7;
 }
+
+/* ANNOUNCEMENTS */
 
 .notices-grid {
   display: grid;
@@ -226,7 +267,9 @@ section { padding: 65px 0; }
   gap: 16px;
 }
 
-.notice-card { padding: 25px; }
+.notice-card {
+  padding: 25px;
+}
 
 .notice-card p {
   white-space: pre-line;
@@ -240,6 +283,8 @@ section { padding: 65px 0; }
   margin-top: 17px;
 }
 
+/* TUTORIAL */
+
 .video-notice {
   max-width: 850px;
   margin: 0 auto 18px;
@@ -252,7 +297,9 @@ section { padding: 65px 0; }
   line-height: 1.6;
 }
 
-.video-notice strong { color: white; }
+.video-notice strong {
+  color: white;
+}
 
 .video-container {
   max-width: 850px;
@@ -268,6 +315,8 @@ section { padding: 65px 0; }
   border: 0;
   border-radius: 8px;
 }
+
+/* DOWNLOAD */
 
 .download-card {
   max-width: 650px;
@@ -298,6 +347,8 @@ section { padding: 65px 0; }
   margin-bottom: 25px;
   line-height: 1.6;
 }
+
+/* PURCHASE */
 
 .purchase-grid {
   display: grid;
@@ -351,6 +402,8 @@ section { padding: 65px 0; }
   line-height: 1.7;
 }
 
+/* ONLINE COUNTER */
+
 .online-counter {
   display: inline-flex;
   align-items: center;
@@ -372,6 +425,8 @@ section { padding: 65px 0; }
   box-shadow: 0 0 10px #62e98b;
 }
 
+/* FOOTER */
+
 footer {
   border-top: 1px solid #191919;
   padding: 27px 0;
@@ -383,58 +438,257 @@ footer {
 
 /* MOBILE ACCESS GATE */
 
-const VALID_MOBILE_KEY = "QC-EARLY-ACCESS-2026";
+#mobile-gate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background:
+    radial-gradient(ellipse at top, #171717 0%, #050505 65%);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
 
-function unlockMobile() {
-  const input = document.getElementById("early-access-key");
-  const message = document.getElementById("key-message");
+.mobile-device:not(.mobile-unlocked) #mobile-gate {
+  display: flex;
+}
 
-  const enteredKey = input.value.trim().toUpperCase();
+.mobile-device:not(.mobile-unlocked) .container {
+  display: none;
+}
 
-  if (enteredKey === VALID_MOBILE_KEY) {
-    try {
-      localStorage.setItem("qc_mobile_access", "granted");
-    } catch (error) {
-      console.warn("Could not save access:", error);
-    }
+.mobile-device:not(.mobile-unlocked) #particle-canvas {
+  display: none;
+}
 
-    document.documentElement.classList.add("mobile-unlocked");
+.gate-card {
+  width: 100%;
+  max-width: 470px;
+  padding: 35px 25px;
+  text-align: center;
+  background: rgba(13,13,13,.96);
+  border: 1px solid #303030;
+  border-radius: 16px;
+  box-shadow: 0 20px 80px rgba(0,0,0,.6);
+}
 
-    const gate = document.getElementById("mobile-gate");
-    gate.style.display = "none";
+.gate-logo {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 35px;
+}
 
-    message.textContent = "Access granted!";
-    message.style.color = "#7dff9b";
-  } else {
-    message.textContent = "Invalid key. Please check your key.";
-    message.style.color = "#ff7777";
+.gate-logo span {
+  color: #888;
+  margin-right: 8px;
+}
+
+.gate-warning {
+  display: inline-block;
+  color: #ff8585;
+  background: rgba(255,70,70,.08);
+  border: 1px solid rgba(255,100,100,.2);
+  border-radius: 30px;
+  padding: 8px 13px;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  margin-bottom: 23px;
+}
+
+.gate-card h1 {
+  font-size: 42px;
+  letter-spacing: -2px;
+  margin-bottom: 15px;
+}
+
+.gate-card > p {
+  color: #999;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 25px;
+}
+
+.countdown-box {
+  background: #090909;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 17px 10px;
+  margin-bottom: 23px;
+}
+
+.countdown-label {
+  color: #888;
+  font-size: 11px;
+  margin-bottom: 15px;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.time-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.time-unit strong {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-unit span {
+  font-size: 9px;
+  color: #777;
+}
+
+.key-input {
+  width: 100%;
+  padding: 15px;
+  background: #080808;
+  border: 1px solid #333;
+  border-radius: 8px;
+  outline: none;
+  color: white;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.key-input:focus {
+  border-color: #888;
+}
+
+.key-input::placeholder {
+  color: #666;
+}
+
+.unlock-button {
+  width: 100%;
+  padding: 15px;
+  background: white;
+  color: black;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.unlock-button:hover {
+  background: #ddd;
+  transform: translateY(-2px);
+}
+
+#key-message {
+  min-height: 20px;
+  margin: 12px 0 5px;
+  font-size: 12px;
+}
+
+.gate-discord {
+  display: inline-block;
+  color: #888;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.gate-discord:hover {
+  color: white;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 850px) {
+  nav {
+    flex-direction: column;
+    justify-content: center;
+    padding: 22px 0;
+  }
+
+  .nav-links {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cards,
+  .purchase-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-document.getElementById("early-access-key").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    unlockMobile();
+@media (max-width: 600px) {
+  .container {
+    width: 92%;
   }
-});
 
-if (isMobile) {
-  try {
-    if (localStorage.getItem("qc_mobile_access") === "granted") {
-      document.documentElement.classList.add("mobile-unlocked");
-    }
-  } catch (error) {
-    console.warn("Could not read saved access:", error);
+  .hero {
+    padding: 85px 5px 65px;
+  }
+
+  h1 {
+    font-size: 43px;
+  }
+
+  section {
+    padding: 45px 0;
+  }
+
+  .cards,
+  .notices-grid,
+  .purchase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-links {
+    font-size: 12px;
+    gap: 10px;
+  }
+
+  .social {
+    padding: 8px 10px;
+  }
+
+  .gate-card {
+    padding: 28px 19px;
+  }
+
+  .gate-card h1 {
+    font-size: 37px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particle-canvas"></canvas>
 
 <!-- MOBILE ACCESS SCREEN -->
+
 <div id="mobile-gate">
   <div class="gate-card">
-    <div class="gate-logo"><span>◈</span> Quest Completer</div>
+
+    <div class="gate-logo">
+      <span>◈</span> Quest Completer
+    </div>
 
     <div class="gate-warning">MOBILE ACCESS RESTRICTED</div>
 
     <h1>Access Denied</h1>
+
     <p>
       Mobile support is coming soon.
       Please switch to a PC to view the full website.
@@ -443,11 +697,27 @@ if (isMobile) {
 
     <div class="countdown-box">
       <div class="countdown-label">Mobile support in:</div>
+
       <div class="countdown">
-        <div class="time-unit"><strong id="days">00</strong><span>Days</span></div>
-        <div class="time-unit"><strong id="hours">00</strong><span>Hours</span></div>
-        <div class="time-unit"><strong id="minutes">00</strong><span>Minutes</span></div>
-        <div class="time-unit"><strong id="seconds">00</strong><span>Seconds</span></div>
+        <div class="time-unit">
+          <strong id="days">00</strong>
+          <span>Days</span>
+        </div>
+
+        <div class="time-unit">
+          <strong id="hours">00</strong>
+          <span>Hours</span>
+        </div>
+
+        <div class="time-unit">
+          <strong id="minutes">00</strong>
+          <span>Minutes</span>
+        </div>
+
+        <div class="time-unit">
+          <strong id="seconds">00</strong>
+          <span>Seconds</span>
+        </div>
       </div>
     </div>
 
@@ -457,20 +727,24 @@ if (isMobile) {
       type="text"
       placeholder="Enter your early access key"
       autocomplete="off"
+      autocapitalize="characters"
     >
 
-    <button class="unlock-button" onclick="unlockMobile()">
+    <button class="unlock-button" id="unlock-button">
       Unlock Mobile Access →
     </button>
 
     <p id="key-message" aria-live="polite"></p>
 
-    <a class="gate-discord"
-       href="https://discord.gg/2bcUT7e6jA"
-       target="_blank"
-       rel="noopener noreferrer">
+    <a
+      class="gate-discord"
+      href="https://discord.gg/2bcUT7e6jA"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       Join our Discord for updates ↗
     </a>
+
   </div>
 </div>
 
@@ -486,14 +760,25 @@ if (isMobile) {
     <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
     <a href="#purchase">Purchase</a>
-    <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
-    <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+
+    <a class="social"
+       href="https://discord.gg/2bcUT7e6jA"
+       target="_blank"
+       rel="noopener noreferrer">Discord ↗</a>
+
+    <a class="social"
+       href="https://www.youtube.com/@EXPLO1TS"
+       target="_blank"
+       rel="noopener noreferrer">YouTube ↗</a>
   </div>
 </nav>
 
 <main>
 
+  <!-- HERO -->
+
   <div class="hero">
+
     <div class="tag">Introducing Quest Completer</div>
 
     <h1>Quest completion,<br>made simple.</h1>
@@ -504,57 +789,102 @@ if (isMobile) {
     </p>
 
     <div class="buttons">
-      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download now →</a>
-      <a class="btn secondary" href="#about">Learn more</a>
+      <a class="btn primary"
+         href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
+        Download now →
+      </a>
+
+      <a class="btn secondary" href="#about">
+        Learn more
+      </a>
     </div>
 
     <div class="online-counter">
       <span class="online-dot"></span>
-      <span><strong id="online-count">842</strong> ONLINE RIGHT NOW</span>
+      <span>
+        <strong id="online-count">842</strong>
+        ONLINE RIGHT NOW
+      </span>
     </div>
-    <div style="color:#555;font-size:10px;margin-top:7px;">Demo counter</div>
+
+    <div style="color:#555;font-size:10px;margin-top:7px;">
+      Demo counter
+    </div>
+
   </div>
 
+  <!-- ABOUT -->
+
   <section id="about">
+
     <h2 class="section-title">Why Quest Completer?</h2>
-    <p class="section-subtitle">A straightforward experience from start to finish.</p>
+
+    <p class="section-subtitle">
+      A straightforward experience from start to finish.
+    </p>
 
     <div class="cards">
+
       <div class="card">
         <div class="card-icon">◈</div>
         <h3>Simple Interface</h3>
-        <p>We have a clean interface, hundreds of games, and multiple added weekly.</p>
+        <p>
+          We have a clean interface, hundreds of games,
+          and multiple added weekly.
+        </p>
       </div>
 
       <div class="card">
         <div class="card-icon">⚡</div>
         <h3>Easy Download</h3>
-        <p>Easy download, no key systems, completely safe.</p>
+        <p>
+          Easy download, no key systems, completely safe.
+        </p>
       </div>
 
       <div class="card">
         <div class="card-icon">⬡</div>
         <h3>Community</h3>
-        <p>Join the Discord for updates, announcements, and support.</p>
+        <p>
+          Join the Discord for updates, announcements, and support.
+        </p>
       </div>
+
     </div>
   </section>
 
+  <!-- ANNOUNCEMENTS -->
+
   <section id="notices">
-    <h2 class="section-title" id="notices-heading">Announcements</h2>
-    <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
+
+    <h2 class="section-title" id="notices-heading">
+      Announcements
+    </h2>
+
+    <p class="section-subtitle" id="notices-subtitle">
+      Messages, updates, and more.
+    </p>
+
     <div class="notices-grid" id="notices-grid"></div>
+
   </section>
 
+  <!-- TUTORIAL -->
+
   <section id="tutorial">
+
     <h2 class="section-title">Video Tutorial</h2>
-    <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
+
+    <p class="section-subtitle">
+      Watch the Quest Completer tutorial below.
+    </p>
 
     <div class="video-notice">
       <strong>ⓘ Outdated tutorial:</strong>
-      This video was recorded before the Quest Completer website was created.
-      Some steps or visuals may look different from the current version.
-      Please use this website for the latest download and updates.
+      This video was recorded before the Quest Completer website
+      was created. Some steps or visuals may look different from
+      the current version. Please use this website for the latest
+      download and updates.
     </div>
 
     <div class="video-container">
@@ -567,30 +897,57 @@ if (isMobile) {
         allowfullscreen>
       </iframe>
     </div>
+
   </section>
+
+  <!-- DOWNLOAD -->
 
   <section id="download">
+
     <h2 class="section-title">Ready to get started?</h2>
-    <p class="section-subtitle">Download the latest version.</p>
+
+    <p class="section-subtitle">
+      Download the latest version.
+    </p>
 
     <div class="download-card">
-      <div class="version">Version 1.2.2</div>
-      <h3>Quest Completer</h3>
-      <p>Get the latest available release of Quest Completer.</p>
 
-      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download ZIP →</a>
+      <div class="version">Version 1.2.2</div>
+
+      <h3>Quest Completer</h3>
+
+      <p>
+        Get the latest available release of Quest Completer.
+      </p>
+
+      <a
+        class="btn primary"
+        href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
+        Download ZIP →
+      </a>
+
     </div>
+
   </section>
 
+  <!-- PURCHASE -->
+
   <section id="purchase">
+
     <h2 class="section-title">Purchase</h2>
-    <p class="section-subtitle">Explore available extras and services.</p>
+
+    <p class="section-subtitle">
+      Explore available extras and services.
+    </p>
+
     <div class="purchase-grid" id="purchase-grid"></div>
 
     <p class="purchase-note">
-      Purchases are not enabled yet. Product details and checkout links will be added here.
-      Only use the official links provided on this website.
+      Purchases are not enabled yet. Product details and checkout
+      links will be added here. Only use the official links
+      provided on this website.
     </p>
+
   </section>
 
 </main>
@@ -612,24 +969,49 @@ function unlockMobile() {
   const input = document.getElementById("early-access-key");
   const message = document.getElementById("key-message");
 
-  if (input.value.trim() === VALID_MOBILE_KEY) {
-    localStorage.setItem("qc_mobile_access", "granted");
+  const enteredKey = input.value.trim().toUpperCase();
+
+  if (enteredKey === VALID_MOBILE_KEY) {
+
+    try {
+      localStorage.setItem("qc_mobile_access", "granted");
+    } catch (error) {
+      console.warn("Could not save access:", error);
+    }
+
     document.documentElement.classList.add("mobile-unlocked");
+
     document.getElementById("mobile-gate").style.display = "none";
-    message.textContent = "";
+
+    message.textContent = "Access granted!";
+    message.style.color = "#7dff9b";
+
   } else {
-    message.textContent = "Invalid key. Please try again.";
-    input.value = "";
-    input.focus();
+
+    message.textContent = "Invalid key. Please check your key.";
+    message.style.color = "#ff7777";
+
   }
 }
 
+document.getElementById("unlock-button").addEventListener("click", unlockMobile);
+
 document.getElementById("early-access-key").addEventListener("keydown", event => {
-  if (event.key === "Enter") unlockMobile();
+  if (event.key === "Enter") {
+    unlockMobile();
+  }
 });
 
-if (isMobile && localStorage.getItem("qc_mobile_access") === "granted") {
-  document.documentElement.classList.add("mobile-unlocked");
+/* REMEMBER UNLOCKED DEVICES */
+
+if (isMobile) {
+  try {
+    if (localStorage.getItem("qc_mobile_access") === "granted") {
+      document.documentElement.classList.add("mobile-unlocked");
+    }
+  } catch (error) {
+    console.warn("Could not read saved access:", error);
+  }
 }
 
 /* ==================================================
@@ -639,6 +1021,7 @@ if (isMobile && localStorage.getItem("qc_mobile_access") === "granted") {
 const launchDate = new Date(2026, 11, 17, 11, 59, 0);
 
 function updateCountdown() {
+
   let remaining = Math.max(0, launchDate.getTime() - Date.now());
 
   const days = Math.floor(remaining / 86400000);
@@ -652,10 +1035,17 @@ function updateCountdown() {
 
   const seconds = Math.floor(remaining / 1000);
 
-  document.getElementById("days").textContent = String(days).padStart(2, "0");
-  document.getElementById("hours").textContent = String(hours).padStart(2, "0");
-  document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-  document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+  document.getElementById("days").textContent =
+    String(days).padStart(2, "0");
+
+  document.getElementById("hours").textContent =
+    String(hours).padStart(2, "0");
+
+  document.getElementById("minutes").textContent =
+    String(minutes).padStart(2, "0");
+
+  document.getElementById("seconds").textContent =
+    String(seconds).padStart(2, "0");
 }
 
 updateCountdown();
@@ -716,6 +1106,7 @@ document.getElementById("notices-subtitle").textContent = noticesSubtitle;
 const noticesGrid = document.getElementById("notices-grid");
 
 notices.forEach(notice => {
+
   const card = document.createElement("article");
   card.className = "notice-card";
 
@@ -735,6 +1126,7 @@ notices.forEach(notice => {
   }
 
   noticesGrid.appendChild(card);
+
 });
 
 /* ==================================================
@@ -744,6 +1136,7 @@ notices.forEach(notice => {
 const purchaseGrid = document.getElementById("purchase-grid");
 
 purchaseItems.forEach(item => {
+
   const card = document.createElement("article");
   card.className = "purchase-card";
 
@@ -766,6 +1159,7 @@ purchaseItems.forEach(item => {
 
   card.append(title, description, price, button);
   purchaseGrid.appendChild(card);
+
 });
 
 /* ==================================================
@@ -775,6 +1169,7 @@ purchaseItems.forEach(item => {
 let onlineCount = 842;
 
 function updateOnlineCount() {
+
   onlineCount += Math.floor(Math.random() * 31) - 15;
   onlineCount = Math.max(400, Math.min(1400, onlineCount));
 
@@ -791,27 +1186,36 @@ updateOnlineCount();
    ================================================== */
 
 (function() {
+
   const canvas = document.getElementById("particle-canvas");
   const ctx = canvas.getContext("2d");
 
-  if (!canvas || !ctx || isAndroid ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (
+    !canvas ||
+    !ctx ||
+    isAndroid ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
     return;
   }
 
-  let width, height;
+  let width;
+  let height;
   let particles = [];
 
   const particleCount = isIPhone ? 22 : 85;
   const connectDistance = isIPhone ? 0 : 135;
 
   function resize() {
+
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
     width = window.innerWidth;
     height = window.innerHeight;
 
     canvas.width = width * ratio;
     canvas.height = height * ratio;
+
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
 
@@ -819,9 +1223,11 @@ updateOnlineCount();
   }
 
   function createParticles() {
+
     particles = [];
 
     for (let i = 0; i < particleCount; i++) {
+
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -829,13 +1235,16 @@ updateOnlineCount();
         vy: (Math.random() - .5) * (isIPhone ? .25 : .55),
         size: Math.random() * 1.8 + .5
       });
+
     }
   }
 
   function animate() {
+
     ctx.clearRect(0, 0, width, height);
 
     particles.forEach((p, i) => {
+
       p.x += p.vx;
       p.y += p.vy;
 
@@ -844,30 +1253,41 @@ updateOnlineCount();
 
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
       ctx.fillStyle = "rgba(220,220,220,.65)";
       ctx.shadowBlur = isIPhone ? 0 : 8;
       ctx.shadowColor = "white";
+
       ctx.fill();
       ctx.shadowBlur = 0;
 
       if (connectDistance > 0) {
+
         for (let j = i + 1; j < particles.length; j++) {
+
           const other = particles[j];
+
           const dx = p.x - other.x;
           const dy = p.y - other.y;
+
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < connectDistance) {
+
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(other.x, other.y);
+
             ctx.strokeStyle =
               `rgba(180,180,180,${.12 * (1 - distance / connectDistance)})`;
+
             ctx.lineWidth = .7;
             ctx.stroke();
+
           }
         }
       }
+
     });
 
     requestAnimationFrame(animate);
@@ -881,6 +1301,7 @@ updateOnlineCount();
     resize();
     createParticles();
   });
+
 })();
 </script>
 
