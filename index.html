@@ -7,6 +7,15 @@
 <title>Quest Completer</title>
 <meta name="description" content="Quest Completer — simple Discord quest completion software.">
 
+<script>
+  const isMobileDevice =
+    /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+  if (isMobileDevice) {
+    document.documentElement.classList.add("mobile-device");
+  }
+</script>
+
 <style>
 * {
   margin: 0;
@@ -27,17 +36,12 @@ body {
   background-size: 45px 45px;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+a { color: inherit; text-decoration: none; }
 
 .container {
   width: min(1100px, 90%);
   margin: auto;
 }
-
-/* NAVIGATION */
 
 nav {
   min-height: 82px;
@@ -79,11 +83,9 @@ nav {
 
 .social:hover { background: #252525; }
 
-/* HERO */
-
 .hero {
   text-align: center;
-  padding: 125px 15px 100px;
+  padding: 125px 15px 75px;
 }
 
 .tag {
@@ -151,50 +153,36 @@ h1 {
 .online-counter {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 25px;
-  padding: 12px 19px;
-  background: #0d0d0d;
-  border: 1px solid #292929;
-  border-radius: 9px;
-  color: #eee;
+  gap: 9px;
+  margin-top: 28px;
+  padding: 11px 16px;
+  background: #0c0c0c;
+  border: 1px solid #252525;
+  border-radius: 30px;
+  color: #aaa;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .5px;
-  box-shadow: 0 5px 25px rgba(0,0,0,.25);
 }
 
 .online-dot {
   width: 8px;
   height: 8px;
-  flex-shrink: 0;
-  background: #35d875;
+  background: #39d878;
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(53,216,117,.5);
-  animation: pulse 2s infinite;
+  box-shadow: 0 0 10px rgba(57,216,120,.5);
 }
 
 .online-number {
-  color: #35d875;
-  font-size: 14px;
-  min-width: 38px;
+  color: white;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.counter-label {
+.demo-label {
   color: #666;
   font-size: 9px;
-  font-weight: 400;
-  letter-spacing: .3px;
+  letter-spacing: 1px;
+  margin-left: 3px;
 }
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .45; }
-}
-
-/* GENERAL SECTIONS */
 
 section { padding: 65px 0; }
 
@@ -210,8 +198,6 @@ section { padding: 65px 0; }
   font-size: 14px;
   margin-bottom: 38px;
 }
-
-/* ABOUT CARDS */
 
 .cards {
   display: grid;
@@ -289,7 +275,7 @@ section { padding: 65px 0; }
   margin-top: 17px;
 }
 
-/* TUTORIAL */
+/* VIDEO */
 
 .video-notice {
   max-width: 850px;
@@ -433,7 +419,78 @@ footer {
   margin-top: 50px;
 }
 
-/* MOBILE */
+/* MOBILE ACCESS DENIED */
+
+#mobile-block {
+  display: none;
+}
+
+html.mobile-device,
+html.mobile-device body {
+  min-height: 100%;
+  background: #050505;
+}
+
+html.mobile-device body {
+  background-image: none;
+}
+
+html.mobile-device body > .container {
+  display: none !important;
+}
+
+html.mobile-device #mobile-block {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background: #050505;
+  color: white;
+  text-align: center;
+}
+
+.mobile-content {
+  width: 100%;
+  max-width: 400px;
+}
+
+.mobile-icon {
+  font-size: 38px;
+  color: #888;
+  margin-bottom: 25px;
+}
+
+.mobile-content h1 {
+  font-size: 29px;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+
+.mobile-content p {
+  color: #999;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.mobile-discord {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 13px 22px;
+  background: white;
+  color: black;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.mobile-discord:hover {
+  background: #ddd;
+  transform: translateY(-2px);
+}
 
 @media (max-width: 700px) {
   nav {
@@ -457,6 +514,34 @@ footer {
 </head>
 
 <body>
+
+<!-- MOBILE ACCESS DENIED SCREEN -->
+<div id="mobile-block">
+  <div class="mobile-content">
+    <div class="mobile-icon">◈</div>
+
+    <h1>ACCESS DENIED</h1>
+
+    <p>
+      Please switch to PC to view this site.
+      <br>
+      Mobile support coming soon.
+    </p>
+
+    <p style="margin-top: 12px;">
+      Join our Discord server for future updates.
+    </p>
+
+    <a
+      class="mobile-discord"
+      href="https://discord.gg/2bcUT7e6jA"
+      target="_blank"
+      rel="noopener noreferrer">
+      JOIN OUR DISCORD ↗
+    </a>
+  </div>
+</div>
+
 <div class="container">
 
 <nav>
@@ -469,14 +554,13 @@ footer {
     <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
     <a href="#purchase">Purchase</a>
+
     <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
     <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
 </nav>
 
 <main>
-
-  <!-- HERO -->
 
   <div class="hero">
     <div class="tag">Introducing Quest Completer</div>
@@ -493,16 +577,13 @@ footer {
       <a class="btn secondary" href="#about">Learn more</a>
     </div>
 
-    <!-- SIMULATED COUNTER -->
-    <div class="online-counter" aria-label="Demo online counter, not actual visitor data">
+    <div class="online-counter">
       <span class="online-dot"></span>
       <span>ONLINE RIGHT NOW</span>
-      <span class="online-number" id="online-count">842</span>
-      <span class="counter-label">DEMO</span>
+      <span class="online-number" id="online-number">842</span>
+      <span class="demo-label">DEMO</span>
     </div>
   </div>
-
-  <!-- ABOUT -->
 
   <section id="about">
     <h2 class="section-title">Why Quest Completer?</h2>
@@ -530,15 +611,14 @@ footer {
   </section>
 
   <!-- ANNOUNCEMENTS -->
-
   <section id="notices">
     <h2 class="section-title" id="notices-heading">Announcements</h2>
     <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
+
     <div class="notices-grid" id="notices-grid"></div>
   </section>
 
   <!-- TUTORIAL -->
-
   <section id="tutorial">
     <h2 class="section-title">Video Tutorial</h2>
     <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
@@ -563,7 +643,6 @@ footer {
   </section>
 
   <!-- DOWNLOAD -->
-
   <section id="download">
     <h2 class="section-title">Ready to get started?</h2>
     <p class="section-subtitle">Download the latest version.</p>
@@ -578,7 +657,6 @@ footer {
   </section>
 
   <!-- PURCHASE -->
-
   <section id="purchase">
     <h2 class="section-title">Purchase</h2>
     <p class="section-subtitle">Explore available extras and services.</p>
@@ -586,7 +664,8 @@ footer {
     <div class="purchase-grid" id="purchase-grid"></div>
 
     <p class="purchase-note">
-      Checkout is being configured. Only use official payment links provided on this website.
+      Purchases are not enabled yet. Product details and checkout links will be added here.
+      Only use the official links provided on this website.
     </p>
   </section>
 
@@ -601,7 +680,7 @@ footer {
 <script>
 
 /* ==================================================
-   EASY EDIT ANNOUNCEMENTS
+   EASY EDIT ANNOUNCEMENTS SECTION
    ================================================== */
 
 const noticesTitle = "Announcements";
@@ -623,35 +702,31 @@ const notices = [
 
 /* ==================================================
    EASY EDIT PURCHASE SECTION
-   Add your real Stripe checkout links when ready.
-   Leave checkoutUrl empty until then.
    ================================================== */
 
 const purchaseItems = [
   {
     name: "1 Week Custom Card",
-    description: "Get a custom card you can edit, all users will be able to view.",
+    description: "Get a custom card you can edit, all user will be able to view.",
     price: "$4.99 USD",
     checkoutUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"
   },
   {
     name: "1 Month Custom Card",
-    description: "Longer time, lower price.",
+    description: "Longer Time, Lower Price.",
     price: "$19.99 USD",
     checkoutUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"
   },
   {
     name: "1 Year Custom Card",
-    description: "Even better price, for an entire year.",
+    description: "Even Better Price, For a entire year, WOW",
     price: "$99.99 USD",
     checkoutUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"
   }
 ];
 
 
-/* ==================================================
-   PURCHASE DISPLAY
-   ================================================== */
+/* PURCHASE DISPLAY */
 
 const purchaseGrid = document.getElementById("purchase-grid");
 
@@ -690,14 +765,11 @@ purchaseItems.forEach(item => {
   card.appendChild(description);
   card.appendChild(price);
   card.appendChild(button);
-
   purchaseGrid.appendChild(card);
 });
 
 
-/* ==================================================
-   ANNOUNCEMENTS DISPLAY
-   ================================================== */
+/* ANNOUNCEMENTS DISPLAY */
 
 document.getElementById("notices-heading").textContent = noticesTitle;
 document.getElementById("notices-subtitle").textContent = noticesSubtitle;
@@ -728,54 +800,40 @@ notices.forEach(notice => {
 });
 
 
-/* ==================================================
-   SLOW DEMO ONLINE COUNTER
-   This is simulated, not actual visitor analytics.
-   ================================================== */
+/* SIMULATED ONLINE COUNTER */
 
-const onlineCount = document.getElementById("online-count");
+const onlineNumber = document.getElementById("online-number");
 
 let currentOnline = 842;
 
-function updateOnlineCount() {
-  // Choose a new random number between 400 and 1400.
-  let target = Math.floor(Math.random() * 1001) + 400;
-
-  // Avoid tiny changes so each update feels more noticeable.
-  while (Math.abs(target - currentOnline) < 80) {
-    target = Math.floor(Math.random() * 1001) + 400;
-  }
-
+function changeOnlineNumber() {
+  const target = Math.floor(Math.random() * (1400 - 400 + 1)) + 400;
   const start = currentOnline;
   const difference = target - start;
-
-  // Slowly transition to the next number.
   const duration = 15000 + Math.random() * 10000;
   const startTime = performance.now();
 
-  function animate(time) {
-    const progress = Math.min((time - startTime) / duration, 1);
-
-    // Smooth ease-in/ease-out movement.
+  function animate(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
     const eased = progress * progress * (3 - 2 * progress);
 
-    currentOnline = Math.round(start + difference * eased);
-    onlineCount.textContent = currentOnline.toLocaleString();
+    const value = Math.round(start + difference * eased);
+    onlineNumber.textContent = value.toLocaleString();
 
     if (progress < 1) {
       requestAnimationFrame(animate);
     } else {
-      // Wait a random amount of time before changing again.
-      setTimeout(updateOnlineCount, 5000 + Math.random() * 10000);
+      currentOnline = target;
+      setTimeout(changeOnlineNumber, 5000 + Math.random() * 10000);
     }
   }
 
   requestAnimationFrame(animate);
 }
 
-// Wait a little after page load before the first change.
-setTimeout(updateOnlineCount, 4000);
+setTimeout(changeOnlineNumber, 3000);
 
 </script>
+
 </body>
 </html>
