@@ -1,13 +1,24 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quest Completer</title>
+<title>Quest Completer | Official Website</title>
 
 <style>
+:root {
+    --background: #101827;
+    --panel: #1e293b;
+    --panel-light: #263347;
+    --border: #344155;
+    --purple: #7957ff;
+    --blue: #3985ff;
+    --text: #f4f6ff;
+    --muted: #a3afc2;
+    --green: #00d68f;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -19,42 +30,58 @@ html {
 }
 
 body {
-    background: #050505;
-    color: #fff;
-    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(ellipse at 50% 0%, #4934a522, transparent 50%),
+        var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
     min-height: 100vh;
-    background-image:
-      linear-gradient(#ffffff08 1px, transparent 1px),
-      linear-gradient(90deg, #ffffff08 1px, transparent 1px);
-    background-size: 50px 50px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
 }
 
 nav {
-    max-width: 1160px;
+    max-width: 1200px;
     margin: auto;
-    padding: 20px;
+    padding: 22px 25px;
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
 .logo {
-    font-size: 21px;
-    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 700;
+    font-size: 19px;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    display: grid;
+    place-items: center;
+    font-size: 18px;
 }
 
 .links {
     display: flex;
-    gap: 25px;
-    background: #111;
-    border: 1px solid #252525;
-    padding: 13px 22px;
+    align-items: center;
+    gap: 28px;
+    padding: 13px 23px;
+    border: 1px solid var(--border);
+    background: #1e293b99;
     border-radius: 30px;
 }
 
 .links a {
-    color: #aaa;
-    text-decoration: none;
+    color: var(--muted);
     font-size: 13px;
     transition: .2s;
 }
@@ -64,130 +91,318 @@ nav {
 }
 
 .discord {
-    color: white;
-    background: #111;
-    border: 1px solid #292929;
-    padding: 12px 18px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 12px 19px;
     border-radius: 10px;
-    text-decoration: none;
     font-size: 13px;
+    transition: .2s;
+}
+
+.discord:hover {
+    border-color: var(--purple);
+    box-shadow: 0 0 20px #7957ff33;
 }
 
 .hero {
     text-align: center;
-    padding: 125px 20px 100px;
+    padding: 110px 20px 100px;
 }
 
 .tag {
-    display: inline-block;
-    padding: 10px 20px;
-    border: 1px solid #303030;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    border: 1px solid #7957ff55;
+    background: #7957ff14;
+    color: #b9a9ff;
     border-radius: 30px;
-    color: #aaa;
     font-size: 13px;
-    margin-bottom: 35px;
+    margin-bottom: 32px;
 }
 
 h1 {
-    font-size: clamp(48px, 8vw, 76px);
+    font-size: clamp(48px, 8vw, 78px);
     letter-spacing: -4px;
-    line-height: 1.05;
-    margin-bottom: 25px;
+    line-height: 1.08;
+    margin-bottom: 24px;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg, #a18aff, #5da4ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .description {
-    color: #aaa;
+    color: var(--muted);
     font-size: 17px;
     line-height: 1.8;
-    max-width: 540px;
+    max-width: 560px;
     margin: auto;
 }
 
 .buttons {
-    margin-top: 35px;
     display: flex;
     justify-content: center;
-    gap: 12px;
+    gap: 14px;
+    margin-top: 34px;
+    flex-wrap: wrap;
 }
 
 .btn {
     display: inline-block;
     padding: 16px 25px;
-    border-radius: 10px;
-    text-decoration: none;
+    border-radius: 11px;
     font-size: 14px;
-    transition: .2s;
+    font-weight: 600;
+    transition: .25s;
 }
 
 .primary {
-    background: white;
-    color: black;
+    background: linear-gradient(110deg, var(--purple), var(--blue));
+    color: white;
+    box-shadow: 0 8px 25px #7957ff35;
 }
 
 .secondary {
-    background: #111;
-    border: 1px solid #292929;
+    background: var(--panel);
+    border: 1px solid var(--border);
     color: white;
 }
 
 .btn:hover {
     transform: translateY(-3px);
+    filter: brightness(1.13);
+}
+
+.showcase {
+    max-width: 1160px;
+    margin: 0 auto 85px;
+    padding: 30px;
+    background: #1e293bcc;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 25px 80px #0003;
+}
+
+.showcase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.showcase-header h2 {
+    font-size: 21px;
+}
+
+.showcase-header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.preview {
+    background: #111b2b;
+    border: 1px solid #344155;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.preview-top {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: #202c40;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.dots {
+    display: flex;
+    gap: 6px;
+}
+
+.dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #64748b;
+}
+
+.preview-content {
+    padding: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.preview-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.preview-card h3 {
+    margin-bottom: 20px;
+    font-size: 17px;
+}
+
+.game {
+    background: #293548;
+    border: 1px solid #40506a;
+    padding: 16px;
+    border-radius: 9px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.running {
+    color: var(--green);
+    font-size: 12px;
+}
+
+.action {
+    padding: 13px;
+    border-radius: 8px;
+    background: #293548;
+    margin-top: 12px;
+    color: #c4cede;
+    font-size: 13px;
+}
+
+.action-button {
+    display: block;
+    background: linear-gradient(100deg, var(--purple), var(--blue));
+    padding: 12px;
+    text-align: center;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .features {
     max-width: 1160px;
-    margin: 0 auto 80px;
-    padding: 35px;
+    margin: auto;
+    padding: 0 20px 85px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-title h2 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.section-title p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.feature-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 35px;
-    background: #0a0a0a;
-    border: 1px solid #222;
-    border-radius: 25px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
 }
 
 .feature {
-    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 27px;
+    border-radius: 15px;
+    transition: .25s;
 }
 
-.feature h2 {
-    font-size: 21px;
-    margin-bottom: 15px;
+.feature:hover {
+    border-color: #7957ff88;
+    transform: translateY(-3px);
+}
+
+.feature-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: #7957ff20;
+    border: 1px solid #7957ff44;
+    color: #aa97ff;
+    border-radius: 11px;
+    margin-bottom: 18px;
+    font-size: 19px;
+}
+
+.feature h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
 }
 
 .feature p {
-    color: #999;
-    line-height: 1.7;
+    color: var(--muted);
     font-size: 14px;
+    line-height: 1.8;
 }
 
 .version {
     display: inline-block;
-    color: #aaa;
-    border: 1px solid #292929;
-    background: #111;
-    padding: 6px 12px;
+    margin-top: 16px;
+    padding: 7px 12px;
+    background: #7957ff20;
+    color: #b9a9ff;
+    border: 1px solid #7957ff44;
     border-radius: 20px;
     font-size: 12px;
-    margin-top: 15px;
 }
 
-.download-button {
-    margin-top: 20px;
+.download-section {
+    text-align: center;
+    max-width: 850px;
+    margin: 0 auto 85px;
+    padding: 45px 25px;
+    background: linear-gradient(130deg, #7957ff18, #3985ff18);
+    border: 1px solid #7957ff44;
+    border-radius: 20px;
+}
+
+.download-section h2 {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.download-section p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
 }
 
 footer {
+    border-top: 1px solid var(--border);
     text-align: center;
-    color: #666;
+    padding: 30px 20px;
+    color: var(--muted);
     font-size: 13px;
-    padding: 30px;
-    border-top: 1px solid #222;
 }
 
-@media(max-width: 700px) {
+footer a {
+    color: #a997ff;
+}
+
+@media(max-width: 750px) {
     nav {
         flex-wrap: wrap;
-        gap: 15px;
+        gap: 16px;
     }
 
     .links {
@@ -195,20 +410,25 @@ footer {
         width: 100%;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .features {
-        margin: 0 15px 50px;
-        grid-template-columns: 1fr;
+        gap: 17px;
     }
 
     .hero {
-        padding-top: 90px;
+        padding-top: 80px;
     }
 
-    .buttons {
-        flex-wrap: wrap;
+    .preview-content,
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .showcase {
+        margin: 0 15px 65px;
+        padding: 15px;
+    }
+
+    h1 {
+        letter-spacing: -2px;
     }
 }
 </style>
@@ -217,7 +437,10 @@ footer {
 <body>
 
 <nav>
-    <div class="logo">◈ Quest Completer</div>
+    <a href="#" class="logo">
+        <span class="logo-icon">✦</span>
+        Quest Completer
+    </a>
 
     <div class="links">
         <a href="#">Home</a>
@@ -226,82 +449,189 @@ footer {
         <a href="#help">Help</a>
     </div>
 
-    <a class="discord" href="#help">Join Discord</a>
+    <a class="discord"
+       href="https://discord.gg/2bcUT7e6jA"
+       target="_blank"
+       rel="noopener noreferrer">
+       Join Discord ↗
+    </a>
 </nav>
 
 <section class="hero">
 
-    <div class="tag">✦ Introducing Quest Completer</div>
+    <div class="tag">✦ Quest Completer v1.0.1</div>
 
-    <h1>Quest completion,<br>made simple.</h1>
+    <h1>
+        Your quests,<br>
+        <span class="gradient-text">simplified.</span>
+    </h1>
 
     <p class="description">
-        Meet Quest Completer. A simple and lightweight
-        application with an easy-to-use interface.
+        Meet Quest Completer. A lightweight desktop
+        application with a clean interface for managing
+        your game activity.
     </p>
 
     <div class="buttons">
-        <a href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip"
-           class="btn primary">
-            Download Quest Completer →
+        <a class="btn primary"
+           href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
+           Download Quest Completer →
         </a>
 
-        <a href="#about" class="btn secondary">
-            Learn More
+        <a class="btn secondary"
+           href="https://discord.gg/2bcUT7e6jA"
+           target="_blank"
+           rel="noopener noreferrer">
+           Join our Discord
         </a>
     </div>
 
 </section>
 
-<section class="features" id="about">
+<section class="showcase" id="about">
 
-    <div class="feature">
-        <h2>Simple and lightweight</h2>
-        <p>
-            An easy-to-use interface designed to keep
-            everything simple and accessible.
-        </p>
+    <div class="showcase-header">
+        <div>
+            <h2>Meet the application</h2>
+            <p>A closer look at Quest Completer.</p>
+        </div>
+        <span class="version">Desktop Application</span>
     </div>
 
-    <div class="feature">
-        <h2>Quest Completer</h2>
-        <p>
-            Manage your application through a clean
-            and straightforward interface.
-        </p>
+    <div class="preview">
+        <div class="preview-top">
+            <strong>✦ Quest Completer</strong>
+            <div class="dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="preview-content">
+
+            <div class="preview-card">
+                <h3>Games</h3>
+
+                <div class="game">
+                    <span>ROBLOX ✦</span>
+                    <span style="color:#a997ff">✓</span>
+                </div>
+
+                <div class="game">
+                    <span>Fortnite ✦</span>
+                    <span class="running">Running</span>
+                </div>
+
+                <div class="action">
+                    Manage your game list
+                </div>
+            </div>
+
+            <div class="preview-card">
+                <h3>Game Actions</h3>
+
+                <div class="action">Game Information</div>
+                <div class="action">Test RPC</div>
+                <div class="action">Application Status</div>
+
+                <div class="action-button">
+                    Quest Completer
+                </div>
+            </div>
+
+        </div>
     </div>
 
-    <div class="feature" id="download">
-        <h2>Latest Download</h2>
-        <p>
-            Download the latest available version
-            of Quest Completer for Windows.
-        </p>
+</section>
 
-        <span class="version">Version 1.0.1</span>
+<section class="features">
 
-        <br>
+    <div class="section-title">
+        <h2>Everything you need.</h2>
+        <p>Designed to keep your experience simple.</p>
+    </div>
 
-        <a href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip"
-           class="btn primary download-button">
-            Download ZIP →
+    <div class="feature-grid">
+
+        <div class="feature">
+            <div class="feature-icon">▦</div>
+            <h3>Game Management</h3>
+            <p>
+                View and manage your available games
+                through a straightforward interface.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">⚡</div>
+            <h3>Simple Interface</h3>
+            <p>
+                Navigate the application with a clean
+                and organized desktop experience.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">⚙</div>
+            <h3>Settings</h3>
+            <p>
+                Access application settings and
+                customize supported options.
+            </p>
+        </div>
+
+        <div class="feature" id="help">
+            <div class="feature-icon">✉</div>
+            <h3>Community Support</h3>
+            <p>
+                Join the official Quest Completer
+                Discord for support and announcements.
+            </p>
+
+            <br>
+
+            <a href="https://discord.gg/2bcUT7e6jA"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="color:#a997ff;font-size:14px;">
+               Join Discord →
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="download-section" id="download">
+
+    <h2>Ready to get started?</h2>
+
+    <p>
+        Download the latest version of Quest Completer
+        and explore the application.
+    </p>
+
+    <span class="version">Latest Version · 1.0.1</span>
+
+    <div class="buttons">
+        <a class="btn primary"
+           href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
+           Download ZIP →
         </a>
-    </div>
-
-    <div class="feature" id="help">
-        <h2>Need Help?</h2>
-        <p>
-            Visit our community for support,
-            announcements and updates.
-        </p>
     </div>
 
 </section>
 
 <footer>
     © 2026 Quest Completer. All rights reserved.
+    <br><br>
+    <a href="https://discord.gg/2bcUT7e6jA"
+       target="_blank"
+       rel="noopener noreferrer">
+       Official Discord
+    </a>
 </footer>
 
 </body>
 </html>
-
