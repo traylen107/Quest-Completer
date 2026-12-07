@@ -31,153 +31,39 @@ if (isMobile) {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  background: #050505;
-}
+html { scroll-behavior: smooth; }
 
 body {
   font-family: Arial, Helvetica, sans-serif;
   background: #050505;
   color: white;
   min-height: 100vh;
-  overflow-x: hidden;
   background-image:
     linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
   background-size: 45px 45px;
 }
 
-/* =========================================
-   BACKGROUND ANIMATION
-   PC: layered moving ambient glows
-   iPhone: lighter, slower ambient glows
-   Android: no animation
-   ========================================= */
+a { color: inherit; text-decoration: none; }
 
-#ambient-background {
+/* ANIMATED BACKGROUND */
+
+#particle-canvas {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
-  background: transparent;
-}
-
-#ambient-background::before,
-#ambient-background::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0;
-  will-change: transform;
-}
-
-/* PC background */
-.pc-device #ambient-background::before {
-  width: 520px;
-  height: 520px;
-  top: -180px;
-  left: -140px;
-  background: radial-gradient(circle, rgba(70,70,90,.28), transparent 70%);
   opacity: 1;
-  animation: pcGlowOne 18s ease-in-out infinite alternate;
-}
-
-.pc-device #ambient-background::after {
-  width: 600px;
-  height: 600px;
-  right: -220px;
-  bottom: -250px;
-  background: radial-gradient(circle, rgba(55,55,75,.24), transparent 70%);
-  opacity: 1;
-  animation: pcGlowTwo 22s ease-in-out infinite alternate;
-}
-
-@keyframes pcGlowOne {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(220px, 150px) scale(1.2); }
-  100% { transform: translate(80px, 300px) scale(.9); }
-}
-
-@keyframes pcGlowTwo {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-200px, -150px) scale(1.15); }
-  100% { transform: translate(-80px, -300px) scale(.9); }
-}
-
-/* iPhone background — lighter effect */
-.iphone-device #ambient-background::before {
-  width: 330px;
-  height: 330px;
-  top: -100px;
-  left: -120px;
-  background: radial-gradient(circle, rgba(75,75,95,.22), transparent 70%);
-  opacity: 1;
-  filter: blur(65px);
-  animation: iphoneGlowOne 24s ease-in-out infinite alternate;
-}
-
-.iphone-device #ambient-background::after {
-  width: 350px;
-  height: 350px;
-  right: -150px;
-  bottom: -150px;
-  background: radial-gradient(circle, rgba(60,60,80,.18), transparent 70%);
-  opacity: 1;
-  filter: blur(65px);
-  animation: iphoneGlowTwo 28s ease-in-out infinite alternate;
-}
-
-@keyframes iphoneGlowOne {
-  from { transform: translate(0, 0); }
-  to { transform: translate(90px, 130px); }
-}
-
-@keyframes iphoneGlowTwo {
-  from { transform: translate(0, 0); }
-  to { transform: translate(-90px, -120px); }
-}
-
-/* Android and other mobile devices stay static */
-.android-device #ambient-background::before,
-.android-device #ambient-background::after,
-.other-mobile #ambient-background::before,
-.other-mobile #ambient-background::after {
-  animation: none !important;
-  opacity: 0 !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #ambient-background::before,
-  #ambient-background::after {
-    animation: none !important;
-  }
-
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-/* Keep website content above the background */
-.container,
-#mobile-block {
-  position: relative;
-  z-index: 1;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
 }
 
 .container {
+  position: relative;
+  z-index: 1;
   width: min(1100px, 90%);
   margin: auto;
 }
-
-/* NAVIGATION */
 
 nav {
   min-height: 82px;
@@ -206,9 +92,7 @@ nav {
   font-size: 14px;
 }
 
-.nav-links a:hover {
-  color: white;
-}
+.nav-links a:hover { color: white; }
 
 .social {
   background: #171717;
@@ -219,11 +103,7 @@ nav {
   transition: .2s;
 }
 
-.social:hover {
-  background: #252525;
-}
-
-/* HERO */
+.social:hover { background: #252525; }
 
 .hero {
   text-align: center;
@@ -288,38 +168,35 @@ h1 {
   color: white;
 }
 
-.secondary:hover {
-  background: #222;
-}
-
-/* ONLINE COUNTER */
+.secondary:hover { background: #222; }
 
 .online-counter {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-top: 30px;
+  margin-top: 28px;
   padding: 9px 14px;
-  border: 1px solid #242424;
-  background: rgba(12,12,12,.85);
+  background: rgba(15,15,15,.8);
+  border: 1px solid #292929;
   border-radius: 30px;
   color: #aaa;
   font-size: 12px;
 }
 
 .online-dot {
-  width: 8px;
-  height: 8px;
-  background: #42d879;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(66,216,121,.55);
+  background: #54d889;
+  box-shadow: 0 0 10px #54d889;
+  animation: onlinePulse 1.7s infinite;
 }
 
-/* SECTIONS */
-
-section {
-  padding: 65px 0;
+@keyframes onlinePulse {
+  50% { opacity: .35; }
 }
+
+section { padding: 65px 0; }
 
 .section-title {
   text-align: center;
@@ -334,8 +211,6 @@ section {
   margin-bottom: 38px;
 }
 
-/* ABOUT CARDS */
-
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -343,7 +218,7 @@ section {
 }
 
 .card {
-  background: rgba(12,12,12,.9);
+  background: rgba(12,12,12,.84);
   border: 1px solid #202020;
   border-radius: 12px;
   padding: 27px;
@@ -372,8 +247,6 @@ section {
   line-height: 1.7;
 }
 
-/* ANNOUNCEMENTS */
-
 .notices-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -381,7 +254,7 @@ section {
 }
 
 .notice-card {
-  background: rgba(12,12,12,.9);
+  background: rgba(12,12,12,.84);
   border: 1px solid #242424;
   border-radius: 12px;
   padding: 25px;
@@ -412,8 +285,6 @@ section {
   margin-top: 17px;
 }
 
-/* VIDEO */
-
 .video-notice {
   max-width: 850px;
   margin: 0 auto 18px;
@@ -426,9 +297,7 @@ section {
   line-height: 1.6;
 }
 
-.video-notice strong {
-  color: white;
-}
+.video-notice strong { color: white; }
 
 .video-container {
   max-width: 850px;
@@ -448,13 +317,11 @@ section {
   border-radius: 8px;
 }
 
-/* DOWNLOAD */
-
 .download-card {
   max-width: 650px;
   margin: auto;
   text-align: center;
-  background: rgba(12,12,12,.9);
+  background: rgba(12,12,12,.88);
   border: 1px solid #242424;
   border-radius: 14px;
   padding: 40px 25px;
@@ -483,8 +350,6 @@ section {
   line-height: 1.6;
 }
 
-/* PURCHASE */
-
 .purchase-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -494,7 +359,7 @@ section {
 .purchase-card {
   display: flex;
   flex-direction: column;
-  background: rgba(12,12,12,.9);
+  background: rgba(12,12,12,.88);
   border: 1px solid #242424;
   border-radius: 12px;
   padding: 25px;
@@ -547,8 +412,6 @@ section {
   line-height: 1.7;
 }
 
-/* FOOTER */
-
 footer {
   border-top: 1px solid #191919;
   padding: 27px 0;
@@ -558,49 +421,49 @@ footer {
   margin-top: 50px;
 }
 
-/* MOBILE BLOCK SCREEN */
+/* MOBILE ACCESS SCREEN */
 
 #mobile-block {
   display: none;
 }
 
 html.mobile-device body {
-  background-color: #050505;
+  overflow: hidden;
 }
 
 html.mobile-device .container {
-  display: none !important;
+  display: none;
 }
 
 html.mobile-device #mobile-block {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
   display: flex;
-  min-height: 100vh;
-  width: 100%;
-  padding: 30px 22px;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
+  padding: 25px;
   text-align: center;
-  background: transparent;
+  background: rgba(5,5,5,.76);
 }
 
 .mobile-panel {
-  width: min(100%, 440px);
+  width: 100%;
+  max-width: 440px;
   padding: 38px 25px;
-  background: rgba(10,10,10,.78);
+  background: rgba(12,12,12,.92);
   border: 1px solid #292929;
   border-radius: 16px;
-  backdrop-filter: blur(8px);
 }
 
-.mobile-symbol {
-  font-size: 35px;
-  color: #888;
+.mobile-icon {
+  font-size: 38px;
+  color: #aaa;
   margin-bottom: 20px;
 }
 
 .mobile-panel h1 {
-  font-size: 28px;
+  font-size: 29px;
   letter-spacing: 1px;
   margin-bottom: 15px;
 }
@@ -609,67 +472,34 @@ html.mobile-device #mobile-block {
   color: #999;
   font-size: 14px;
   line-height: 1.8;
-  margin-bottom: 24px;
+  margin-bottom: 23px;
 }
 
 .mobile-discord {
   display: inline-block;
   padding: 13px 20px;
+  border-radius: 8px;
   background: white;
   color: black;
-  border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
-  transition: .2s;
 }
 
-.mobile-discord:hover {
-  background: #ddd;
-}
-
-.countdown-heading {
+.countdown-label {
   color: #777;
   font-size: 11px;
   letter-spacing: 2px;
   margin-top: 30px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
-.countdown {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.countdown-unit {
-  background: #141414;
-  border: 1px solid #262626;
-  border-radius: 8px;
-  padding: 12px 4px;
-}
-
-.countdown-unit strong {
-  display: block;
+#countdown {
   font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
   color: white;
-  margin-bottom: 5px;
   font-variant-numeric: tabular-nums;
 }
-
-.countdown-unit span {
-  color: #777;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.countdown-finished {
-  color: #aaa;
-  font-size: 13px;
-  margin-top: 15px;
-}
-
-/* RESPONSIVE */
 
 @media (max-width: 700px) {
   nav {
@@ -683,72 +513,42 @@ html.mobile-device #mobile-block {
     font-size: 12px;
   }
 
-  .hero {
-    padding: 90px 10px 65px;
-  }
+  .hero { padding: 90px 10px 65px; }
+  h1 { letter-spacing: -2px; }
+  .cards { grid-template-columns: 1fr; }
+  .notices-grid { grid-template-columns: 1fr; }
+  .purchase-grid { grid-template-columns: 1fr; }
+}
 
-  h1 {
-    letter-spacing: -2px;
-  }
-
-  .cards,
-  .notices-grid,
-  .purchase-grid {
-    grid-template-columns: 1fr;
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .online-dot { animation: none; }
 }
 </style>
 </head>
 
 <body>
 
-<div id="ambient-background" aria-hidden="true"></div>
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
 
-<!-- MOBILE ACCESS SCREEN -->
 <div id="mobile-block">
   <div class="mobile-panel">
-    <div class="mobile-symbol">◈</div>
-
+    <div class="mobile-icon">◈</div>
     <h1>ACCESS DENIED</h1>
-
     <p>
       Please switch to PC to view this site.
       Mobile support is coming soon.
     </p>
 
-    <a
-      class="mobile-discord"
-      href="https://discord.gg/2bcUT7e6jA"
-      target="_blank"
-      rel="noopener noreferrer">
+    <a class="mobile-discord"
+       href="https://discord.gg/2bcUT7e6jA"
+       target="_blank"
+       rel="noopener noreferrer">
       Join our Discord ↗
     </a>
 
-    <div class="countdown-heading">MOBILE SUPPORT IN:</div>
-
-    <div class="countdown" id="countdown">
-      <div class="countdown-unit">
-        <strong id="days">--</strong>
-        <span>Days</span>
-      </div>
-
-      <div class="countdown-unit">
-        <strong id="hours">--</strong>
-        <span>Hours</span>
-      </div>
-
-      <div class="countdown-unit">
-        <strong id="minutes">--</strong>
-        <span>Minutes</span>
-      </div>
-
-      <div class="countdown-unit">
-        <strong id="seconds">--</strong>
-        <span>Seconds</span>
-      </div>
-    </div>
-
-    <div id="countdown-finished" class="countdown-finished"></div>
+    <div class="countdown-label">MOBILE SUPPORT IN:</div>
+    <div id="countdown">Loading...</div>
   </div>
 </div>
 
@@ -764,7 +564,6 @@ html.mobile-device #mobile-block {
     <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
     <a href="#purchase">Purchase</a>
-
     <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
     <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
@@ -818,15 +617,12 @@ html.mobile-device #mobile-block {
     </div>
   </section>
 
-  <!-- CUSTOMIZABLE ANNOUNCEMENTS -->
   <section id="notices">
-    <h2 class="section-title" id="notices-heading">Developer yappings</h2>
+    <h2 class="section-title" id="notices-heading">Announcements</h2>
     <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
-
     <div class="notices-grid" id="notices-grid"></div>
   </section>
 
-  <!-- TUTORIAL -->
   <section id="tutorial">
     <h2 class="section-title">Video Tutorial</h2>
     <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
@@ -850,25 +646,21 @@ html.mobile-device #mobile-block {
     </div>
   </section>
 
-  <!-- DOWNLOAD -->
   <section id="download">
     <h2 class="section-title">Ready to get started?</h2>
     <p class="section-subtitle">Download the latest version.</p>
 
     <div class="download-card">
-      <div class="version">Version 1.2.2</div>
+      <div class="version">Version 1.2.7</div>
       <h3>Quest Completer</h3>
       <p>Get the latest available release of Quest Completer.</p>
-
       <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download ZIP →</a>
     </div>
   </section>
 
-  <!-- PURCHASE -->
   <section id="purchase">
     <h2 class="section-title">Purchase</h2>
     <p class="section-subtitle">Explore available extras and services.</p>
-
     <div class="purchase-grid" id="purchase-grid"></div>
 
     <p class="purchase-note">
@@ -886,9 +678,143 @@ html.mobile-device #mobile-block {
 </div>
 
 <script>
+/* ==================================================
+   BACKGROUND PARTICLE ANIMATION
+   PC: Full animation
+   iPhone: Lightweight animation
+   Android: Disabled
+   ================================================== */
+
+(() => {
+  const canvas = document.getElementById("particle-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const android = document.documentElement.classList.contains("android-device");
+  const iphone = document.documentElement.classList.contains("iphone-device");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (android) {
+    canvas.style.display = "none";
+    return;
+  }
+
+  const mobileMode = iphone;
+  const particleCount = mobileMode ? 22 : 85;
+  const speed = mobileMode ? 0.22 : 0.48;
+  const connectionDistance = mobileMode ? 0 : 145;
+
+  let width = 0;
+  let height = 0;
+  let particles = [];
+  let animationFrame;
+
+  function resizeCanvas() {
+    const pixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      mobileMode ? 1.25 : 1.5
+    );
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    createParticles();
+  }
+
+  function createParticles() {
+    particles = [];
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * speed,
+        vy: (Math.random() - 0.5) * speed,
+        radius: mobileMode
+          ? 1 + Math.random() * 1.1
+          : 1.1 + Math.random() * 1.7,
+        opacity: 0.3 + Math.random() * 0.6,
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+
+      p.pulse += 0.025;
+
+      if (!reducedMotion) {
+        p.x += p.vx;
+        p.y += p.vy;
+      }
+
+      if (p.x < -10) p.x = width + 10;
+      if (p.x > width + 10) p.x = -10;
+      if (p.y < -10) p.y = height + 10;
+      if (p.y > height + 10) p.y = -10;
+
+      const glow = p.opacity * (0.72 + Math.sin(p.pulse) * 0.28);
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(235,235,235,${glow})`;
+      ctx.shadowBlur = mobileMode ? 5 : 12;
+      ctx.shadowColor = "rgba(255,255,255,0.65)";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      if (!mobileMode && connectionDistance > 0) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const other = particles[j];
+          const dx = p.x - other.x;
+          const dy = p.y - other.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < connectionDistance) {
+            const alpha = (1 - distance / connectionDistance) * 0.22;
+
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.strokeStyle = `rgba(220,220,220,${alpha})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    if (!reducedMotion) {
+      animationFrame = requestAnimationFrame(drawParticles);
+    }
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+
+  resizeCanvas();
+  drawParticles();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(animationFrame);
+    } else if (!reducedMotion) {
+      drawParticles();
+    }
+  });
+})();
 
 /* ==================================================
-   EASY EDIT ANNOUNCEMENTS SECTION
+   EASY EDIT ANNOUNCEMENTS
    ================================================== */
 
 const noticesTitle = "Announcements";
@@ -907,13 +833,8 @@ const notices = [
   }
 ];
 
-
 /* ==================================================
    EASY EDIT PURCHASE SECTION
-
-   These are prank links right now, not real payment
-   checkout links. Replace them with a real checkout
-   provider before accepting payments.
    ================================================== */
 
 const purchaseItems = [
@@ -936,11 +857,6 @@ const purchaseItems = [
     checkoutUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"
   }
 ];
-
-
-/* ==================================================
-   PURCHASE DISPLAY CODE
-   ================================================== */
 
 const purchaseGrid = document.getElementById("purchase-grid");
 
@@ -982,10 +898,7 @@ purchaseItems.forEach(item => {
   purchaseGrid.appendChild(card);
 });
 
-
-/* ==================================================
-   ANNOUNCEMENTS DISPLAY CODE
-   ================================================== */
+/* ANNOUNCEMENTS DISPLAY */
 
 document.getElementById("notices-heading").textContent = noticesTitle;
 document.getElementById("notices-subtitle").textContent = noticesSubtitle;
@@ -1015,72 +928,45 @@ notices.forEach(notice => {
   noticesGrid.appendChild(card);
 });
 
-
-/* ==================================================
-   DEMO ONLINE COUNTER
-
-   This is a simulated display, not live visitor data.
-   ================================================== */
+/* SIMULATED ONLINE COUNTER */
 
 const onlineCount = document.getElementById("online-count");
+let currentOnline = 842;
 
-function updateOnlineCount() {
-  const current = Number(onlineCount.textContent);
-  const change = Math.floor(Math.random() * 31) - 15;
-  const next = Math.max(400, Math.min(1400, current + change));
+setInterval(() => {
+  currentOnline += Math.floor(Math.random() * 31) - 15;
+  currentOnline = Math.max(400, Math.min(1400, currentOnline));
+  onlineCount.textContent = currentOnline.toLocaleString();
+}, 15000 + Math.random() * 10000);
 
-  onlineCount.textContent = next.toLocaleString();
-}
-
-function scheduleOnlineUpdate() {
-  const delay = 15000 + Math.random() * 10000;
-
-  setTimeout(() => {
-    updateOnlineCount();
-    scheduleOnlineUpdate();
-  }, delay);
-}
-
-if (!document.documentElement.classList.contains("mobile-device")) {
-  scheduleOnlineUpdate();
-}
-
-
-/* ==================================================
-   MOBILE SUPPORT COUNTDOWN
-
-   Uses the visitor's local timezone.
-   ================================================== */
+/* MOBILE SUPPORT COUNTDOWN */
 
 const launchDate = new Date(2026, 11, 17, 11, 59, 0);
 
 function updateCountdown() {
-  const now = new Date();
-  const difference = launchDate.getTime() - now.getTime();
+  const countdown = document.getElementById("countdown");
+  if (!countdown) return;
 
-  if (difference <= 0) {
-    document.getElementById("countdown").style.display = "none";
-    document.getElementById("countdown-finished").textContent =
-      "Mobile support is here!";
+  const now = new Date();
+  const distance = launchDate.getTime() - now.getTime();
+
+  if (distance <= 0) {
+    countdown.textContent = "Mobile support is here!";
     return;
   }
 
-  const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((difference / (1000 * 60)) % 60);
-  const seconds = Math.floor((difference / 1000) % 60);
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((distance / (1000 * 60)) % 60);
+  const seconds = Math.floor((distance / 1000) % 60);
 
-  document.getElementById("days").textContent = days;
-  document.getElementById("hours").textContent = String(hours).padStart(2, "0");
-  document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-  document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+  countdown.textContent =
+    `${days}D ${hours}H ${minutes}M ${seconds}S`;
 }
 
-if (document.documentElement.classList.contains("mobile-device")) {
-  updateCountdown();
-  setInterval(updateCountdown, 1000);
-}
-
+updateCountdown();
+setInterval(updateCountdown, 1000);
 </script>
+
 </body>
 </html>
