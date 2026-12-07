@@ -8,12 +8,7 @@
 <meta name="description" content="Quest Completer — simple Discord quest completion software.">
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
+* { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
 body {
@@ -28,11 +23,7 @@ body {
 }
 
 a { color: inherit; text-decoration: none; }
-
-.container {
-  width: min(1100px, 90%);
-  margin: auto;
-}
+.container { width: min(1100px, 90%); margin: auto; }
 
 nav {
   min-height: 82px;
@@ -43,15 +34,8 @@ nav {
   border-bottom: 1px solid #191919;
 }
 
-.logo {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.logo span {
-  color: #888;
-  margin-right: 8px;
-}
+.logo { font-size: 19px; font-weight: 700; }
+.logo span { color: #888; margin-right: 8px; }
 
 .nav-links {
   display: flex;
@@ -121,15 +105,8 @@ h1 {
   transition: .2s;
 }
 
-.primary {
-  background: white;
-  color: black;
-}
-
-.primary:hover {
-  background: #ddd;
-  transform: translateY(-2px);
-}
+.primary { background: white; color: black; }
+.primary:hover { background: #ddd; transform: translateY(-2px); }
 
 .secondary {
   background: #151515;
@@ -168,26 +145,46 @@ section { padding: 65px 0; }
   transition: .2s;
 }
 
-.card:hover {
-  border-color: #444;
-  transform: translateY(-3px);
-}
-
-.card-icon {
-  font-size: 23px;
-  margin-bottom: 19px;
-  color: #ddd;
-}
-
-.card h3 {
-  font-size: 16px;
-  margin-bottom: 10px;
-}
+.card:hover { border-color: #444; transform: translateY(-3px); }
+.card-icon { font-size: 23px; margin-bottom: 19px; color: #ddd; }
+.card h3 { font-size: 16px; margin-bottom: 10px; }
 
 .card p {
   color: #888;
   font-size: 13px;
   line-height: 1.7;
+}
+
+.video-notice {
+  max-width: 850px;
+  margin: 0 auto 18px;
+  padding: 15px 18px;
+  background: #101010;
+  border: 1px solid #303030;
+  border-radius: 9px;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.video-notice strong { color: white; }
+
+.video-container {
+  max-width: 850px;
+  margin: auto;
+  background: #0c0c0c;
+  border: 1px solid #242424;
+  border-radius: 14px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.video-container iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
 }
 
 .download-card {
@@ -211,10 +208,7 @@ section { padding: 65px 0; }
   margin-bottom: 20px;
 }
 
-.download-card h3 {
-  font-size: 23px;
-  margin-bottom: 12px;
-}
+.download-card h3 { font-size: 23px; margin-bottom: 12px; }
 
 .download-card p {
   color: #888;
@@ -233,17 +227,8 @@ footer {
 }
 
 @media (max-width: 700px) {
-  nav {
-    padding: 20px 0;
-    flex-wrap: wrap;
-  }
-
-  .nav-links {
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 12px;
-  }
-
+  nav { padding: 20px 0; flex-wrap: wrap; }
+  .nav-links { gap: 10px; flex-wrap: wrap; font-size: 12px; }
   .hero { padding: 90px 10px 65px; }
   h1 { letter-spacing: -2px; }
   .cards { grid-template-columns: 1fr; }
@@ -260,21 +245,15 @@ footer {
   <div class="nav-links">
     <a href="#">Home</a>
     <a href="#about">About</a>
+    <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
-
-    <a class="social"
-       href="https://discord.gg/2bcUT7e6jA"
-       target="_blank"
-       rel="noopener noreferrer">Discord ↗</a>
-
-    <a class="social"
-       href="https://www.youtube.com/@EXPLO1TS"
-       target="_blank"
-       rel="noopener noreferrer">YouTube ↗</a>
+    <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+    <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
 </nav>
 
 <main>
+
   <div class="hero">
     <div class="tag">Introducing Quest Completer</div>
 
@@ -286,11 +265,7 @@ footer {
     </p>
 
     <div class="buttons">
-      <a class="btn primary"
-         href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
-         Download now →
-      </a>
-
+      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download now →</a>
       <a class="btn secondary" href="#about">Learn more</a>
     </div>
   </div>
@@ -320,6 +295,29 @@ footer {
     </div>
   </section>
 
+  <section id="tutorial">
+    <h2 class="section-title">Video Tutorial</h2>
+    <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
+
+    <div class="video-notice">
+      <strong>ⓘ Outdated tutorial:</strong>
+      This video was recorded before the Quest Completer website was created.
+      Some steps or visuals may look different from the current version.
+      Please use this website for the latest download and updates.
+    </div>
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/-bFvOrECfAs?start=1"
+        title="Quest Completer YouTube Tutorial"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </section>
+
   <section id="download">
     <h2 class="section-title">Ready to get started?</h2>
     <p class="section-subtitle">Download the latest release.</p>
@@ -329,12 +327,10 @@ footer {
       <h3>Quest Completer</h3>
       <p>Get the latest available release of Quest Completer.</p>
 
-      <a class="btn primary"
-         href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
-         Download ZIP →
-      </a>
+      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download ZIP →</a>
     </div>
   </section>
+
 </main>
 
 <footer>
