@@ -383,190 +383,49 @@ footer {
 
 /* MOBILE ACCESS GATE */
 
-#mobile-gate {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: #050505;
-  align-items: center;
-  justify-content: center;
-  padding: 22px;
-  overflow-y: auto;
-}
+const VALID_MOBILE_KEY = "QC-EARLY-ACCESS-2026";
 
-.mobile-device:not(.mobile-unlocked) #mobile-gate {
-  display: flex;
-}
+function unlockMobile() {
+  const input = document.getElementById("early-access-key");
+  const message = document.getElementById("key-message");
 
-.mobile-device:not(.mobile-unlocked) .container,
-.mobile-device:not(.mobile-unlocked) #particle-canvas {
-  display: none;
-}
+  const enteredKey = input.value.trim().toUpperCase();
 
-.gate-card {
-  width: 100%;
-  max-width: 440px;
-  text-align: center;
-  background: #0d0d0d;
-  border: 1px solid #292929;
-  border-radius: 18px;
-  padding: 35px 25px;
-  box-shadow: 0 20px 80px rgba(0,0,0,.5);
-}
+  if (enteredKey === VALID_MOBILE_KEY) {
+    try {
+      localStorage.setItem("qc_mobile_access", "granted");
+    } catch (error) {
+      console.warn("Could not save access:", error);
+    }
 
-.gate-logo {
-  font-size: 27px;
-  font-weight: 800;
-  margin-bottom: 28px;
-}
+    document.documentElement.classList.add("mobile-unlocked");
 
-.gate-logo span { color: #888; }
+    const gate = document.getElementById("mobile-gate");
+    gate.style.display = "none";
 
-.gate-card h1 {
-  font-size: 32px;
-  letter-spacing: -1px;
-  margin-bottom: 14px;
-}
-
-.gate-card > p {
-  color: #999;
-  font-size: 14px;
-  line-height: 1.7;
-  margin-bottom: 22px;
-}
-
-.gate-warning {
-  display: inline-block;
-  padding: 8px 12px;
-  border: 1px solid #383838;
-  background: #171717;
-  color: #bbb;
-  font-size: 11px;
-  border-radius: 30px;
-  margin-bottom: 20px;
-}
-
-.countdown-box {
-  background: #080808;
-  border: 1px solid #262626;
-  border-radius: 12px;
-  padding: 18px 10px;
-  margin: 20px 0;
-}
-
-.countdown-label {
-  color: #888;
-  font-size: 12px;
-  margin-bottom: 12px;
-}
-
-.countdown {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.time-unit {
-  min-width: 52px;
-}
-
-.time-unit strong {
-  display: block;
-  font-size: 23px;
-}
-
-.time-unit span {
-  color: #777;
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
-.key-input {
-  width: 100%;
-  padding: 15px;
-  background: #050505;
-  border: 1px solid #333;
-  border-radius: 8px;
-  outline: none;
-  color: white;
-  font-size: 14px;
-  margin: 8px 0 12px;
-}
-
-.key-input:focus { border-color: #888; }
-
-.unlock-button {
-  width: 100%;
-  border: 0;
-  border-radius: 8px;
-  padding: 15px;
-  background: white;
-  color: black;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-#key-message {
-  min-height: 20px;
-  margin-top: 13px;
-  font-size: 12px;
-  color: #ff7777;
-}
-
-.gate-discord {
-  display: inline-block;
-  color: #aaa;
-  font-size: 12px;
-  margin-top: 18px;
-}
-
-.gate-discord:hover { color: white; }
-
-@media (max-width: 700px) {
-  nav {
-    padding: 20px 0;
-    flex-wrap: wrap;
-  }
-
-  .nav-links {
-    width: 100%;
-    gap: 12px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    font-size: 12px;
-  }
-
-  .nav-links a { white-space: nowrap; }
-
-  .hero { padding: 90px 10px 65px; }
-  h1 { letter-spacing: -2px; }
-
-  .cards, .notices-grid, .purchase-grid {
-    grid-template-columns: 1fr;
-  }
-
-  section { padding: 48px 0; }
-}
-
-.android-device #particle-canvas {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
+    message.textContent = "Access granted!";
+    message.style.color = "#7dff9b";
+  } else {
+    message.textContent = "Invalid key. Please check your key.";
+    message.style.color = "#ff7777";
   }
 }
-</style>
-</head>
 
-<body>
+document.getElementById("early-access-key").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    unlockMobile();
+  }
+});
 
-<canvas id="particle-canvas"></canvas>
+if (isMobile) {
+  try {
+    if (localStorage.getItem("qc_mobile_access") === "granted") {
+      document.documentElement.classList.add("mobile-unlocked");
+    }
+  } catch (error) {
+    console.warn("Could not read saved access:", error);
+  }
+}
 
 <!-- MOBILE ACCESS SCREEN -->
 <div id="mobile-gate">
