@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +8,6 @@
 <meta name="description" content="Quest Completer — simple Discord quest completion software.">
 
 <script>
-/* DEVICE DETECTION + SAVED MOBILE ACCESS */
 const ua = navigator.userAgent;
 const isAndroid = /Android/i.test(ua);
 const isIPhone = /iPhone|iPad|iPod/i.test(ua);
@@ -17,14 +17,11 @@ let savedExpiry = 0;
 
 try {
   savedExpiry = Number(localStorage.getItem("qc_mobile_expiry") || 0);
-
   if (savedExpiry && Date.now() >= savedExpiry) {
     localStorage.removeItem("qc_mobile_expiry");
     savedExpiry = 0;
   }
-} catch (error) {
-  savedExpiry = 0;
-}
+} catch (error) {}
 
 document.documentElement.classList.add(
   isAndroid ? "android-device" :
@@ -34,7 +31,6 @@ document.documentElement.classList.add(
 
 if (isMobile) {
   document.documentElement.classList.add("mobile-device");
-
   if (savedExpiry > Date.now()) {
     document.documentElement.classList.add("mobile-unlocked");
   }
@@ -48,10 +44,6 @@ if (isMobile) {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   font-family: Arial, Helvetica, sans-serif;
   background: #050505;
@@ -59,13 +51,17 @@ body {
   min-height: 100vh;
   background-image:
     linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
   background-size: 45px 45px;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+button {
+  font: inherit;
 }
 
 #particle-canvas {
@@ -82,6 +78,9 @@ a {
   z-index: 1;
   width: min(1100px, 90%);
   margin: auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 nav {
@@ -91,11 +90,13 @@ nav {
   justify-content: space-between;
   gap: 20px;
   border-bottom: 1px solid #191919;
+  flex-shrink: 0;
 }
 
 .logo {
   font-size: 19px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .logo span {
@@ -106,31 +107,69 @@ nav {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 7px;
   color: #999;
-  font-size: 14px;
+  font-size: 13px;
+  flex-wrap: wrap;
 }
 
-.nav-links a:hover {
-  color: white;
-}
-
-.social {
-  background: #171717;
-  border: 1px solid #292929;
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: white !important;
+.nav-links a {
+  padding: 10px 11px;
+  border-radius: 7px;
   transition: .2s;
 }
 
-.social:hover {
+.nav-links a:hover,
+.nav-links a.active {
+  background: #171717;
+  color: white;
+}
+
+.nav-links .social {
+  background: #171717;
+  border: 1px solid #292929;
+  color: white;
+}
+
+.nav-links .social:hover {
   background: #252525;
 }
 
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  display: none;
+  width: 100%;
+  padding: 65px 0 35px;
+  animation: pageEnter .4s ease both;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* HOME */
+
 .hero {
   text-align: center;
-  padding: 125px 15px 100px;
+  padding: 105px 15px 85px;
 }
 
 .tag {
@@ -173,11 +212,13 @@ h1 {
   font-size: 14px;
   font-weight: 600;
   transition: .2s;
+  cursor: pointer;
 }
 
 .primary {
   background: white;
   color: black;
+  border: 1px solid white;
 }
 
 .primary:hover {
@@ -195,13 +236,49 @@ h1 {
   background: #222;
 }
 
-section {
-  padding: 65px 0;
+.online-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  margin-top: 30px;
+  background: #101010;
+  border: 1px solid #292929;
+  border-radius: 30px;
+  color: #aaa;
+  font-size: 12px;
 }
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  background: #65e68a;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #65e68a;
+  animation: onlinePulse 1.8s infinite;
+}
+
+@keyframes onlinePulse {
+  50% { opacity: .4; box-shadow: 0 0 3px #65e68a; }
+}
+
+.launch-countdown {
+  margin-top: 22px;
+  color: #777;
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.launch-countdown strong {
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+
+/* GENERAL SECTIONS */
 
 .section-title {
   text-align: center;
-  font-size: 27px;
+  font-size: 30px;
   margin-bottom: 12px;
 }
 
@@ -235,7 +312,9 @@ section {
   transition: .2s;
 }
 
-.card:hover {
+.card:hover,
+.notice-card:hover,
+.purchase-card:hover {
   border-color: #444;
   transform: translateY(-3px);
 }
@@ -246,12 +325,15 @@ section {
   color: #ddd;
 }
 
-.card h3 {
+.card h3,
+.notice-card h3,
+.purchase-card h3 {
   font-size: 16px;
   margin-bottom: 10px;
 }
 
-.card p {
+.card p,
+.purchase-card p {
   color: #888;
   font-size: 13px;
   line-height: 1.7;
@@ -270,16 +352,6 @@ section {
   border-radius: 12px;
   padding: 25px;
   transition: .2s;
-}
-
-.notice-card:hover {
-  border-color: #444;
-  transform: translateY(-2px);
-}
-
-.notice-card h3 {
-  font-size: 16px;
-  margin-bottom: 12px;
 }
 
 .notice-card p {
@@ -382,20 +454,7 @@ section {
   transition: .2s;
 }
 
-.purchase-card:hover {
-  border-color: #444;
-  transform: translateY(-3px);
-}
-
-.purchase-card h3 {
-  font-size: 17px;
-  margin-bottom: 10px;
-}
-
 .purchase-card p {
-  color: #888;
-  font-size: 13px;
-  line-height: 1.7;
   margin-bottom: 20px;
   flex: 1;
 }
@@ -428,63 +487,16 @@ section {
   line-height: 1.7;
 }
 
-/* ONLINE COUNTER */
-
-.online-counter {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 15px;
-  margin-top: 30px;
-  background: #101010;
-  border: 1px solid #292929;
-  border-radius: 30px;
-  color: #aaa;
-  font-size: 12px;
-}
-
-.online-dot {
-  width: 8px;
-  height: 8px;
-  background: #65e68a;
-  border-radius: 50%;
-  box-shadow: 0 0 10px #65e68a;
-  animation: onlinePulse 1.8s infinite;
-}
-
-@keyframes onlinePulse {
-  50% {
-    opacity: .4;
-    box-shadow: 0 0 3px #65e68a;
-  }
-}
-
-/* MOBILE SUPPORT COUNTDOWN */
-
-.launch-countdown {
-  margin-top: 22px;
-  color: #777;
-  font-size: 12px;
-  letter-spacing: .5px;
-}
-
-.launch-countdown strong {
-  color: white;
-  font-variant-numeric: tabular-nums;
-}
-
-/* FOOTER */
-
 footer {
   border-top: 1px solid #191919;
   padding: 27px 0;
   color: #666;
   font-size: 12px;
   text-align: center;
-  margin-top: 50px;
+  margin-top: 30px;
 }
 
-/* MOBILE ACCESS TIMER */
+/* MOBILE TIMER */
 
 #access-timer {
   display: none;
@@ -502,7 +514,6 @@ footer {
   white-space: nowrap;
   box-shadow: 0 8px 30px rgba(0,0,0,.45);
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 #access-timer strong {
@@ -524,7 +535,7 @@ footer {
   display: block;
 }
 
-/* MOBILE ACCESS SCREEN */
+/* MOBILE GATE */
 
 #mobile-gate {
   display: none;
@@ -537,8 +548,6 @@ footer {
   background:
     radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), transparent 45%),
     #050505;
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .mobile-device:not(.mobile-unlocked) #mobile-gate {
@@ -563,14 +572,8 @@ footer {
 }
 
 @keyframes gateAppear {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(20px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .gate-logo {
@@ -619,11 +622,6 @@ footer {
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  transition: .2s;
-}
-
-.gate-button:active {
-  transform: scale(.98);
 }
 
 .gate-message {
@@ -639,8 +637,6 @@ footer {
   font-size: 11px;
 }
 
-/* UNLOCK TRANSITION */
-
 #mobile-gate.gate-exiting {
   display: flex !important;
   pointer-events: none;
@@ -648,21 +644,9 @@ footer {
 }
 
 @keyframes gateExit {
-  0% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-  55% {
-    opacity: .7;
-    transform: translateY(-25px) scale(.98);
-    filter: blur(2px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-100vh) scale(.94);
-    filter: blur(8px);
-  }
+  0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  55% { opacity: .7; transform: translateY(-25px) scale(.98); filter: blur(2px); }
+  100% { opacity: 0; transform: translateY(-100vh) scale(.94); filter: blur(8px); }
 }
 
 .mobile-device.mobile-unlocked .container.site-entering {
@@ -670,19 +654,9 @@ footer {
 }
 
 @keyframes siteEnter {
-  from {
-    opacity: 0;
-    transform: translateY(35px);
-    filter: blur(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
+  from { opacity: 0; transform: translateY(35px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
-
-/* ANDROID PERFORMANCE */
 
 .android-device #particle-canvas {
   display: none;
@@ -690,20 +664,27 @@ footer {
 
 /* RESPONSIVE */
 
-@media (max-width: 700px) {
+@media (max-width: 850px) {
   nav {
-    padding: 20px 0;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px 0;
   }
 
   .nav-links {
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 12px;
+    width: 100%;
+    gap: 5px;
   }
 
+  .nav-links a {
+    padding: 9px;
+  }
+}
+
+@media (max-width: 700px) {
   .hero {
-    padding: 90px 10px 65px;
+    padding: 75px 10px 55px;
   }
 
   h1 {
@@ -716,8 +697,16 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  section {
-    padding: 48px 0;
+  .page {
+    padding: 45px 0 25px;
+  }
+
+  .section-title {
+    font-size: 25px;
+  }
+
+  footer {
+    margin-bottom: 55px;
   }
 }
 
@@ -725,7 +714,6 @@ footer {
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }
@@ -747,14 +735,9 @@ footer {
       Enter your access key below to unlock the mobile website for one hour.
     </p>
 
-    <input
-      id="early-access-key"
-      class="gate-input"
-      type="password"
-      placeholder="Enter your access key"
-      autocomplete="off"
-      spellcheck="false"
-    >
+    <input id="early-access-key" class="gate-input"
+      type="password" placeholder="Enter your access key"
+      autocomplete="off" spellcheck="false">
 
     <button id="unlock-button" class="gate-button">
       Unlock Mobile Access →
@@ -772,52 +755,61 @@ footer {
 <div class="container" id="site-container">
 
 <nav>
-  <a class="logo" href="#"><span>◈</span>Quest Completer</a>
+  <a class="logo" href="#home" data-page="home">
+    <span>◈</span>Quest Completer
+  </a>
 
   <div class="nav-links">
-    <a href="#">Home</a>
-    <a href="#about">About</a>
-    <a href="#notices">Announcements</a>
-    <a href="#tutorial">Tutorial</a>
-    <a href="#download">Download</a>
-    <a href="#purchase">Purchase</a>
-
-    <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
-    <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+    <a href="#home" data-page="home" class="active">Home</a>
+    <a href="#about" data-page="about">About</a>
+    <a href="#notices" data-page="notices">Announcements</a>
+    <a href="#tutorial" data-page="tutorial">Tutorial</a>
+    <a href="#download" data-page="download">Download</a>
+    <a href="#purchase" data-page="purchase">Purchase</a>
+    <a class="social" href="https://discord.gg/2bcUT7e6jA"
+      target="_blank" rel="noopener noreferrer">Discord ↗</a>
+    <a class="social" href="https://www.youtube.com/@EXPLO1TS"
+      target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
 </nav>
 
 <main>
 
-  <!-- HERO -->
-  <div class="hero">
-    <div class="tag">Introducing Quest Completer</div>
+  <!-- HOME PAGE -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="tag">Introducing Quest Completer</div>
 
-    <h1>Quest completion,<br>made simple.</h1>
+      <h1>Quest completion,<br>made simple.</h1>
 
-    <p>
-      A simple desktop application for Discord quest completion.
-      Get started with Quest Completer today.
-    </p>
+      <p>
+        A simple desktop application for Discord quest completion.
+        Get started with Quest Completer today.
+      </p>
 
-    <div class="buttons">
-      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download now →</a>
-      <a class="btn secondary" href="#about">Learn more</a>
+      <div class="buttons">
+        <a class="btn primary" href="#download" data-page="download">
+          Download now →
+        </a>
+        <a class="btn secondary" href="#about" data-page="about">
+          Learn more
+        </a>
+      </div>
+
+      <div class="online-counter">
+        <span class="online-dot"></span>
+        <span>ONLINE RIGHT NOW</span>
+        <strong id="online-number">842</strong>
+      </div>
+
+      <div class="launch-countdown">
+        Mobile support in: <strong id="launch-timer">Loading...</strong>
+      </div>
     </div>
+  </section>
 
-    <div class="online-counter">
-      <span class="online-dot"></span>
-      <span>ONLINE RIGHT NOW</span>
-      <strong id="online-number">842</strong>
-    </div>
-
-    <div class="launch-countdown">
-      Mobile support in: <strong id="launch-timer">Loading...</strong>
-    </div>
-  </div>
-
-  <!-- ABOUT -->
-  <section id="about">
+  <!-- ABOUT PAGE -->
+  <section class="page" id="page-about">
     <h2 class="section-title">Why Quest Completer?</h2>
     <p class="section-subtitle">A straightforward experience from start to finish.</p>
 
@@ -842,16 +834,15 @@ footer {
     </div>
   </section>
 
-  <!-- ANNOUNCEMENTS -->
-  <section id="notices">
+  <!-- ANNOUNCEMENTS PAGE -->
+  <section class="page" id="page-notices">
     <h2 class="section-title" id="notices-heading">Announcements</h2>
     <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
-
     <div class="notices-grid" id="notices-grid"></div>
   </section>
 
-  <!-- TUTORIAL -->
-  <section id="tutorial">
+  <!-- TUTORIAL PAGE -->
+  <section class="page" id="page-tutorial">
     <h2 class="section-title">Video Tutorial</h2>
     <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
 
@@ -874,8 +865,8 @@ footer {
     </div>
   </section>
 
-  <!-- DOWNLOAD -->
-  <section id="download">
+  <!-- DOWNLOAD PAGE -->
+  <section class="page" id="page-download">
     <h2 class="section-title">Ready to get started?</h2>
     <p class="section-subtitle">Download the latest version.</p>
 
@@ -884,12 +875,15 @@ footer {
       <h3>Quest Completer</h3>
       <p>Get the latest available release of Quest Completer.</p>
 
-      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download ZIP →</a>
+      <a class="btn primary"
+        href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
+        Download ZIP →
+      </a>
     </div>
   </section>
 
-  <!-- PURCHASE -->
-  <section id="purchase">
+  <!-- PURCHASE PAGE -->
+  <section class="page" id="page-purchase">
     <h2 class="section-title">Purchase</h2>
     <p class="section-subtitle">Explore available extras and services.</p>
 
@@ -916,6 +910,49 @@ footer {
 </div>
 
 <script>
+/* ==================================================
+   PAGE NAVIGATION
+   ================================================== */
+
+const pageNames = ["home", "about", "notices", "tutorial", "download", "purchase"];
+
+function showPage(pageName, updateHistory = true) {
+  if (!pageNames.includes(pageName)) pageName = "home";
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const selectedPage = document.getElementById("page-" + pageName);
+  if (selectedPage) selectedPage.classList.add("active");
+
+  document.querySelectorAll(".nav-links [data-page]").forEach(link => {
+    link.classList.toggle("active", link.dataset.page === pageName);
+  });
+
+  if (updateHistory) {
+    history.pushState({ page: pageName }, "", "#" + pageName);
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-page]").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    showPage(link.dataset.page);
+  });
+});
+
+window.addEventListener("popstate", () => {
+  const page = location.hash.replace("#", "") || "home";
+  showPage(page, false);
+});
+
+const startingPage = location.hash.replace("#", "");
+showPage(pageNames.includes(startingPage) ? startingPage : "home", false);
+
+
 /* ==================================================
    EASY EDIT ANNOUNCEMENTS
    ================================================== */
@@ -1077,15 +1114,13 @@ function unlockMobile() {
   if (enteredKey !== VALID_MOBILE_KEY) {
     keyMessage.textContent = "Invalid key. Please check your key.";
     keyMessage.style.color = "#ff7777";
-
     keyInput.classList.remove("input-shake");
     void keyInput.offsetWidth;
     keyInput.classList.add("input-shake");
     return;
   }
 
-  const expiry = Date.now() + ACCESS_LENGTH;
-  saveExpiry(expiry);
+  saveExpiry(Date.now() + ACCESS_LENGTH);
 
   document.documentElement.classList.add("mobile-unlocked");
   siteContainer.classList.add("site-entering");
@@ -1094,7 +1129,6 @@ function unlockMobile() {
   keyMessage.style.color = "#7dff9b";
 
   gate.classList.add("gate-exiting");
-
   startAccessTimer();
 
   setTimeout(() => {
@@ -1110,9 +1144,7 @@ function unlockMobile() {
 unlockButton.addEventListener("click", unlockMobile);
 
 keyInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    unlockMobile();
-  }
+  if (event.key === "Enter") unlockMobile();
 });
 
 
@@ -1127,11 +1159,8 @@ function formatTime(milliseconds) {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
 
-  return (
-    String(minutes).padStart(2, "0") +
-    ":" +
-    String(seconds).padStart(2, "0")
-  );
+  return String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
 }
 
 function lockMobile() {
@@ -1169,26 +1198,18 @@ function updateAccessTimer() {
   document.getElementById("access-time").textContent = formatTime(remaining);
 
   const timer = document.getElementById("access-timer");
-
-  if (remaining <= 60 * 1000) {
-    timer.classList.add("warning");
-  } else {
-    timer.classList.remove("warning");
-  }
+  timer.classList.toggle("warning", remaining <= 60000);
 }
 
 function startAccessTimer() {
   if (!isMobile) return;
 
-  if (accessInterval) {
-    clearInterval(accessInterval);
-  }
+  if (accessInterval) clearInterval(accessInterval);
 
   updateAccessTimer();
   accessInterval = setInterval(updateAccessTimer, 1000);
 }
 
-/* Resume the saved timer after refreshing or reopening the page. */
 if (isMobile) {
   if (getSavedExpiry() > Date.now()) {
     startAccessTimer();
@@ -1222,9 +1243,7 @@ setInterval(updateOnlineCount, 15000 + Math.random() * 10000);
 const launchDate = new Date(2026, 11, 17, 11, 59, 0);
 
 function updateLaunchCountdown() {
-  const now = new Date();
-  const distance = launchDate - now;
-
+  const distance = launchDate - new Date();
   const output = document.getElementById("launch-timer");
 
   if (distance <= 0) {
@@ -1232,13 +1251,12 @@ function updateLaunchCountdown() {
     return;
   }
 
-  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((distance / (1000 * 60)) % 60);
+  const days = Math.floor(distance / 86400000);
+  const hours = Math.floor((distance / 3600000) % 24);
+  const minutes = Math.floor((distance / 60000) % 60);
   const seconds = Math.floor((distance / 1000) % 60);
 
-  output.textContent =
-    `${days}d ${hours}h ${minutes}m ${seconds}s`;
+  output.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
 }
 
 updateLaunchCountdown();
@@ -1316,8 +1334,7 @@ function drawParticles() {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(other.x, other.y);
-          ctx.strokeStyle =
-            `rgba(180,180,180,${.12 * (1 - distance / 115)})`;
+          ctx.strokeStyle = `rgba(180,180,180,${.12 * (1 - distance / 115)})`;
           ctx.lineWidth = .6;
           ctx.stroke();
         }
