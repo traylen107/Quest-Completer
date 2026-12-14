@@ -13,6 +13,9 @@ const isAndroid = /Android/i.test(ua);
 const isIPhone = /iPhone|iPad|iPod/i.test(ua);
 const isMobile = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
 
+const MOBILE_LAUNCH = new Date(2026, 11, 17, 11, 59, 0);
+const mobileLaunched = Date.now() >= MOBILE_LAUNCH.getTime();
+
 let savedExpiry = 0;
 
 try {
@@ -21,7 +24,7 @@ try {
     localStorage.removeItem("qc_mobile_expiry");
     savedExpiry = 0;
   }
-} catch (error) {}
+} catch (e) {}
 
 document.documentElement.classList.add(
   isAndroid ? "android-device" :
@@ -31,7 +34,10 @@ document.documentElement.classList.add(
 
 if (isMobile) {
   document.documentElement.classList.add("mobile-device");
-  if (savedExpiry > Date.now()) {
+
+  if (mobileLaunched) {
+    document.documentElement.classList.add("mobile-launched");
+  } else if (savedExpiry > Date.now()) {
     document.documentElement.classList.add("mobile-unlocked");
   }
 }
@@ -55,13 +61,13 @@ body {
   background-size: 45px 45px;
 }
 
+button, a {
+  font: inherit;
+}
+
 a {
   color: inherit;
   text-decoration: none;
-}
-
-button {
-  font: inherit;
 }
 
 #particle-canvas {
@@ -78,9 +84,6 @@ button {
   z-index: 1;
   width: min(1100px, 90%);
   margin: auto;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
 nav {
@@ -90,7 +93,6 @@ nav {
   justify-content: space-between;
   gap: 20px;
   border-bottom: 1px solid #191919;
-  flex-shrink: 0;
 }
 
 .logo {
@@ -100,52 +102,54 @@ nav {
 }
 
 .logo span {
-  color: #888;
+  color: #aaa;
   margin-right: 8px;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 7px;
-  color: #999;
-  font-size: 13px;
+  justify-content: flex-end;
+  gap: 9px;
   flex-wrap: wrap;
 }
 
-.nav-links a {
+.nav-button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #999;
   padding: 10px 11px;
-  border-radius: 7px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
   transition: .2s;
 }
 
-.nav-links a:hover,
-.nav-links a.active {
-  background: #171717;
+.nav-button:hover,
+.nav-button.active {
   color: white;
+  background: #151515;
+  border-color: #292929;
 }
 
-.nav-links .social {
+.social {
   background: #171717;
   border: 1px solid #292929;
+  padding: 10px 13px;
+  border-radius: 8px;
   color: white;
+  font-size: 13px;
+  transition: .2s;
 }
 
-.nav-links .social:hover {
+.social:hover {
   background: #252525;
-}
-
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
 }
 
 .page {
   display: none;
-  width: 100%;
-  padding: 65px 0 35px;
-  animation: pageEnter .4s ease both;
+  min-height: 65vh;
+  animation: pageEnter .35s ease both;
 }
 
 .page.active {
@@ -155,21 +159,17 @@ main {
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(13px);
-    filter: blur(3px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
-/* HOME */
-
 .hero {
   text-align: center;
-  padding: 105px 15px 85px;
+  padding: 90px 15px 75px;
 }
 
 .tag {
@@ -213,12 +213,12 @@ h1 {
   font-weight: 600;
   transition: .2s;
   cursor: pointer;
+  border: none;
 }
 
 .primary {
   background: white;
   color: black;
-  border: 1px solid white;
 }
 
 .primary:hover {
@@ -236,49 +236,13 @@ h1 {
   background: #222;
 }
 
-.online-counter {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 15px;
-  margin-top: 30px;
-  background: #101010;
-  border: 1px solid #292929;
-  border-radius: 30px;
-  color: #aaa;
-  font-size: 12px;
+section {
+  padding: 65px 0;
 }
-
-.online-dot {
-  width: 8px;
-  height: 8px;
-  background: #65e68a;
-  border-radius: 50%;
-  box-shadow: 0 0 10px #65e68a;
-  animation: onlinePulse 1.8s infinite;
-}
-
-@keyframes onlinePulse {
-  50% { opacity: .4; box-shadow: 0 0 3px #65e68a; }
-}
-
-.launch-countdown {
-  margin-top: 22px;
-  color: #777;
-  font-size: 12px;
-  letter-spacing: .5px;
-}
-
-.launch-countdown strong {
-  color: white;
-  font-variant-numeric: tabular-nums;
-}
-
-/* GENERAL SECTIONS */
 
 .section-title {
   text-align: center;
-  font-size: 30px;
+  font-size: 27px;
   margin-bottom: 12px;
 }
 
@@ -325,21 +289,16 @@ h1 {
   color: #ddd;
 }
 
-.card h3,
-.notice-card h3,
-.purchase-card h3 {
+.card h3 {
   font-size: 16px;
   margin-bottom: 10px;
 }
 
-.card p,
-.purchase-card p {
+.card p {
   color: #888;
   font-size: 13px;
   line-height: 1.7;
 }
-
-/* ANNOUNCEMENTS */
 
 .notices-grid {
   display: grid;
@@ -352,6 +311,11 @@ h1 {
   border-radius: 12px;
   padding: 25px;
   transition: .2s;
+}
+
+.notice-card h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
 }
 
 .notice-card p {
@@ -367,8 +331,6 @@ h1 {
   font-size: 12px;
   margin-top: 17px;
 }
-
-/* TUTORIAL */
 
 .video-notice {
   max-width: 850px;
@@ -403,8 +365,6 @@ h1 {
   border-radius: 8px;
 }
 
-/* DOWNLOAD */
-
 .download-card {
   max-width: 650px;
   margin: auto;
@@ -437,8 +397,6 @@ h1 {
   line-height: 1.6;
 }
 
-/* PURCHASE */
-
 .purchase-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -454,7 +412,15 @@ h1 {
   transition: .2s;
 }
 
+.purchase-card h3 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
 .purchase-card p {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
   margin-bottom: 20px;
   flex: 1;
 }
@@ -487,16 +453,110 @@ h1 {
   line-height: 1.7;
 }
 
+.online-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  margin-top: 30px;
+  background: #101010;
+  border: 1px solid #292929;
+  border-radius: 30px;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  background: #65e68a;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #65e68a;
+  animation: onlinePulse 1.8s infinite;
+}
+
+@keyframes onlinePulse {
+  50% {
+    opacity: .4;
+    box-shadow: 0 0 3px #65e68a;
+  }
+}
+
+.launch-countdown {
+  margin-top: 22px;
+  color: #777;
+  font-size: 12px;
+}
+
+.launch-countdown strong {
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+
+/* BIRTHDAY */
+
+.birthday-banner {
+  position: relative;
+  max-width: 470px;
+  margin: 0 auto 30px;
+  padding: 22px;
+  text-align: center;
+  background: linear-gradient(135deg, #171717, #252525, #111);
+  border: 1px solid #555;
+  border-radius: 14px;
+  overflow: hidden;
+  animation: birthdayGlow 3s ease-in-out infinite;
+}
+
+.birthday-title {
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.birthday-date {
+  color: #ccc;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.birthday-countdown {
+  color: #999;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.birthday-countdown strong {
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+
+.birthday-decoration {
+  margin-top: 13px;
+  font-size: 17px;
+  letter-spacing: 5px;
+  animation: birthdayFloat 2s ease-in-out infinite;
+}
+
+@keyframes birthdayGlow {
+  50% {
+    box-shadow: 0 0 30px rgba(255,255,255,.14);
+    border-color: #888;
+  }
+}
+
+@keyframes birthdayFloat {
+  50% { transform: translateY(-4px); }
+}
+
 footer {
   border-top: 1px solid #191919;
   padding: 27px 0;
   color: #666;
   font-size: 12px;
   text-align: center;
-  margin-top: 30px;
+  margin-top: 50px;
 }
-
-/* MOBILE TIMER */
 
 #access-timer {
   display: none;
@@ -512,14 +572,12 @@ footer {
   color: #aaa;
   font-size: 12px;
   white-space: nowrap;
-  box-shadow: 0 8px 30px rgba(0,0,0,.45);
-  backdrop-filter: blur(10px);
 }
 
 #access-timer strong {
   color: white;
-  font-variant-numeric: tabular-nums;
   margin-left: 5px;
+  font-variant-numeric: tabular-nums;
 }
 
 #access-timer.warning {
@@ -535,8 +593,6 @@ footer {
   display: block;
 }
 
-/* MOBILE GATE */
-
 #mobile-gate {
   display: none;
   position: fixed;
@@ -550,12 +606,12 @@ footer {
     #050505;
 }
 
-.mobile-device:not(.mobile-unlocked) #mobile-gate {
+.mobile-device:not(.mobile-unlocked):not(.mobile-launched) #mobile-gate {
   display: flex;
 }
 
-.mobile-device:not(.mobile-unlocked) .container,
-.mobile-device:not(.mobile-unlocked) #particle-canvas {
+.mobile-device:not(.mobile-unlocked):not(.mobile-launched) .container,
+.mobile-device:not(.mobile-unlocked):not(.mobile-launched) #particle-canvas {
   display: none;
 }
 
@@ -568,12 +624,6 @@ footer {
   border: 1px solid #292929;
   border-radius: 18px;
   box-shadow: 0 20px 70px rgba(0,0,0,.5);
-  animation: gateAppear .7s ease both;
-}
-
-@keyframes gateAppear {
-  from { opacity: 0; transform: translateY(20px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .gate-logo {
@@ -620,7 +670,6 @@ footer {
   background: white;
   color: black;
   font-weight: 700;
-  font-size: 14px;
   cursor: pointer;
 }
 
@@ -640,51 +689,44 @@ footer {
 #mobile-gate.gate-exiting {
   display: flex !important;
   pointer-events: none;
-  animation: gateExit .85s cubic-bezier(.7,0,.2,1) forwards;
+  animation: gateExit .85s ease forwards;
 }
 
 @keyframes gateExit {
-  0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-  55% { opacity: .7; transform: translateY(-25px) scale(.98); filter: blur(2px); }
-  100% { opacity: 0; transform: translateY(-100vh) scale(.94); filter: blur(8px); }
+  to {
+    opacity: 0;
+    transform: translateY(-100vh);
+    filter: blur(8px);
+  }
 }
 
-.mobile-device.mobile-unlocked .container.site-entering {
-  animation: siteEnter 1s cubic-bezier(.2,.8,.2,1) both;
-}
-
-@keyframes siteEnter {
-  from { opacity: 0; transform: translateY(35px); filter: blur(5px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+.site-entering {
+  animation: pageEnter 1s ease both;
 }
 
 .android-device #particle-canvas {
   display: none;
 }
 
-/* RESPONSIVE */
-
-@media (max-width: 850px) {
+@media (max-width: 700px) {
   nav {
-    align-items: flex-start;
+    padding: 20px 0;
     flex-direction: column;
-    justify-content: center;
-    padding: 18px 0;
+    align-items: flex-start;
   }
 
   .nav-links {
-    width: 100%;
+    justify-content: flex-start;
     gap: 5px;
   }
 
-  .nav-links a {
+  .nav-button {
+    font-size: 12px;
     padding: 9px;
   }
-}
 
-@media (max-width: 700px) {
   .hero {
-    padding: 75px 10px 55px;
+    padding: 70px 10px 55px;
   }
 
   h1 {
@@ -697,23 +739,13 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .page {
-    padding: 45px 0 25px;
-  }
-
-  .section-title {
-    font-size: 25px;
-  }
-
-  footer {
-    margin-bottom: 55px;
+  section {
+    padding: 48px 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }
@@ -725,7 +757,6 @@ footer {
 
 <canvas id="particle-canvas"></canvas>
 
-<!-- MOBILE ACCESS GATE -->
 <div id="mobile-gate">
   <div class="gate-card">
     <div class="gate-logo">◈</div>
@@ -735,81 +766,90 @@ footer {
       Enter your access key below to unlock the mobile website for one hour.
     </p>
 
-    <input id="early-access-key" class="gate-input"
-      type="password" placeholder="Enter your access key"
-      autocomplete="off" spellcheck="false">
+    <input
+      id="early-access-key"
+      class="gate-input"
+      type="password"
+      placeholder="Enter your access key"
+      autocomplete="off"
+      spellcheck="false"
+    >
 
     <button id="unlock-button" class="gate-button">
       Unlock Mobile Access →
     </button>
 
     <div id="key-message" class="gate-message"></div>
-
-    <div class="gate-footer">
-      Quest Completer · Mobile Early Access
-    </div>
+    <div class="gate-footer">Quest Completer · Mobile Early Access</div>
   </div>
 </div>
 
-<!-- MAIN WEBSITE -->
 <div class="container" id="site-container">
 
 <nav>
-  <a class="logo" href="#home" data-page="home">
+  <a class="logo" href="#" onclick="showPage('home'); return false;">
     <span>◈</span>Quest Completer
   </a>
 
   <div class="nav-links">
-    <a href="#home" data-page="home" class="active">Home</a>
-    <a href="#about" data-page="about">About</a>
-    <a href="#notices" data-page="notices">Announcements</a>
-    <a href="#tutorial" data-page="tutorial">Tutorial</a>
-    <a href="#download" data-page="download">Download</a>
-    <a href="#purchase" data-page="purchase">Purchase</a>
-    <a class="social" href="https://discord.gg/2bcUT7e6jA"
-      target="_blank" rel="noopener noreferrer">Discord ↗</a>
-    <a class="social" href="https://www.youtube.com/@EXPLO1TS"
-      target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+    <button class="nav-button active" data-page="home" onclick="showPage('home')">Home</button>
+    <button class="nav-button" data-page="about" onclick="showPage('about')">About</button>
+    <button class="nav-button" data-page="notices" onclick="showPage('notices')">Announcements</button>
+    <button class="nav-button" data-page="tutorial" onclick="showPage('tutorial')">Tutorial</button>
+    <button class="nav-button" data-page="download" onclick="showPage('download')">Download</button>
+    <button class="nav-button" data-page="purchase" onclick="showPage('purchase')">Purchase</button>
+
+    <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+    <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
   </div>
 </nav>
 
 <main>
 
-  <!-- HOME PAGE -->
-  <section class="page active" id="page-home">
-    <div class="hero">
-      <div class="tag">Introducing Quest Completer</div>
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
 
-      <h1>Quest completion,<br>made simple.</h1>
+  <div class="hero">
 
-      <p>
-        A simple desktop application for Discord quest completion.
-        Get started with Quest Completer today.
-      </p>
+    <div class="tag">Introducing Quest Completer</div>
 
-      <div class="buttons">
-        <a class="btn primary" href="#download" data-page="download">
-          Download now →
-        </a>
-        <a class="btn secondary" href="#about" data-page="about">
-          Learn more
-        </a>
+    <div class="birthday-banner">
+      <div class="birthday-title">🎉 QUEST COMPLETER'S BIRTHDAY 🎂</div>
+      <div class="birthday-date">December 23rd</div>
+      <div class="birthday-countdown">
+        Birthday in: <strong id="birthday-timer">Loading...</strong>
       </div>
-
-      <div class="online-counter">
-        <span class="online-dot"></span>
-        <span>ONLINE RIGHT NOW</span>
-        <strong id="online-number">842</strong>
-      </div>
-
-      <div class="launch-countdown">
-        Mobile support in: <strong id="launch-timer">Loading...</strong>
-      </div>
+      <div class="birthday-decoration">✦ ❄ ✧ 🎈 ✧ ❄ ✦</div>
     </div>
-  </section>
 
-  <!-- ABOUT PAGE -->
-  <section class="page" id="page-about">
+    <h1>Quest completion,<br>made simple.</h1>
+
+    <p>
+      A simple desktop application for Discord quest completion.
+      Get started with Quest Completer today.
+    </p>
+
+    <div class="buttons">
+      <button class="btn primary" onclick="showPage('download')">Download now →</button>
+      <button class="btn secondary" onclick="showPage('about')">Learn more</button>
+    </div>
+
+    <div class="online-counter">
+      <span class="online-dot"></span>
+      <span>ONLINE RIGHT NOW</span>
+      <strong id="online-number">842</strong>
+    </div>
+
+    <div class="launch-countdown">
+      Mobile support in: <strong id="launch-timer">Loading...</strong>
+    </div>
+
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+  <section>
     <h2 class="section-title">Why Quest Completer?</h2>
     <p class="section-subtitle">A straightforward experience from start to finish.</p>
 
@@ -817,13 +857,13 @@ footer {
       <div class="card">
         <div class="card-icon">◈</div>
         <h3>Simple Interface</h3>
-        <p>We have a clean interface, Hundreds of games, and multiple added weekly.</p>
+        <p>We have a clean interface, hundreds of games, and multiple added weekly.</p>
       </div>
 
       <div class="card">
         <div class="card-icon">⚡</div>
         <h3>Easy Download</h3>
-        <p>Easy Download, No Key systems, Completely Safe</p>
+        <p>Easy download, no key systems, completely safe.</p>
       </div>
 
       <div class="card">
@@ -833,16 +873,20 @@ footer {
       </div>
     </div>
   </section>
+</div>
 
-  <!-- ANNOUNCEMENTS PAGE -->
-  <section class="page" id="page-notices">
+<!-- ANNOUNCEMENTS PAGE -->
+<div class="page" id="page-notices">
+  <section>
     <h2 class="section-title" id="notices-heading">Announcements</h2>
     <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
     <div class="notices-grid" id="notices-grid"></div>
   </section>
+</div>
 
-  <!-- TUTORIAL PAGE -->
-  <section class="page" id="page-tutorial">
+<!-- TUTORIAL PAGE -->
+<div class="page" id="page-tutorial">
+  <section>
     <h2 class="section-title">Video Tutorial</h2>
     <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
 
@@ -864,9 +908,11 @@ footer {
       </iframe>
     </div>
   </section>
+</div>
 
-  <!-- DOWNLOAD PAGE -->
-  <section class="page" id="page-download">
+<!-- DOWNLOAD PAGE -->
+<div class="page" id="page-download">
+  <section>
     <h2 class="section-title">Ready to get started?</h2>
     <p class="section-subtitle">Download the latest version.</p>
 
@@ -875,15 +921,16 @@ footer {
       <h3>Quest Completer</h3>
       <p>Get the latest available release of Quest Completer.</p>
 
-      <a class="btn primary"
-        href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
+      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">
         Download ZIP →
       </a>
     </div>
   </section>
+</div>
 
-  <!-- PURCHASE PAGE -->
-  <section class="page" id="page-purchase">
+<!-- PURCHASE PAGE -->
+<div class="page" id="page-purchase">
+  <section>
     <h2 class="section-title">Purchase</h2>
     <p class="section-subtitle">Explore available extras and services.</p>
 
@@ -894,6 +941,7 @@ footer {
       Only use the official links provided on this website.
     </p>
   </section>
+</div>
 
 </main>
 
@@ -903,59 +951,37 @@ footer {
 
 </div>
 
-<!-- MOBILE TIMER -->
 <div id="access-timer">
   Access expires in:
   <strong id="access-time">60:00</strong>
 </div>
 
 <script>
-/* ==================================================
-   PAGE NAVIGATION
-   ================================================== */
+/* PAGE NAVIGATION */
 
-const pageNames = ["home", "about", "notices", "tutorial", "download", "purchase"];
+function showPage(pageName) {
+  const pages = document.querySelectorAll(".page");
+  const buttons = document.querySelectorAll(".nav-button");
 
-function showPage(pageName, updateHistory = true) {
-  if (!pageNames.includes(pageName)) pageName = "home";
-
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
-  });
+  pages.forEach(page => page.classList.remove("active"));
 
   const selectedPage = document.getElementById("page-" + pageName);
-  if (selectedPage) selectedPage.classList.add("active");
 
-  document.querySelectorAll(".nav-links [data-page]").forEach(link => {
-    link.classList.toggle("active", link.dataset.page === pageName);
-  });
-
-  if (updateHistory) {
-    history.pushState({ page: pageName }, "", "#" + pageName);
+  if (selectedPage) {
+    selectedPage.classList.remove("active");
+    void selectedPage.offsetWidth;
+    selectedPage.classList.add("active");
   }
+
+  buttons.forEach(button => {
+    button.classList.toggle("active", button.dataset.page === pageName);
+  });
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-document.querySelectorAll("[data-page]").forEach(link => {
-  link.addEventListener("click", event => {
-    event.preventDefault();
-    showPage(link.dataset.page);
-  });
-});
 
-window.addEventListener("popstate", () => {
-  const page = location.hash.replace("#", "") || "home";
-  showPage(page, false);
-});
-
-const startingPage = location.hash.replace("#", "");
-showPage(pageNames.includes(startingPage) ? startingPage : "home", false);
-
-
-/* ==================================================
-   EASY EDIT ANNOUNCEMENTS
-   ================================================== */
+/* EDIT ANNOUNCEMENTS HERE */
 
 const noticesTitle = "Announcements";
 const noticesSubtitle = "Messages, updates, and more.";
@@ -974,9 +1000,7 @@ const notices = [
 ];
 
 
-/* ==================================================
-   EASY EDIT PURCHASE SECTION
-   ================================================== */
+/* PURCHASE ITEMS */
 
 const purchaseItems = [
   {
@@ -1000,9 +1024,7 @@ const purchaseItems = [
 ];
 
 
-/* ==================================================
-   RENDER PURCHASE CARDS
-   ================================================== */
+/* RENDER PURCHASE CARDS */
 
 const purchaseGrid = document.getElementById("purchase-grid");
 
@@ -1023,7 +1045,7 @@ purchaseItems.forEach(item => {
   const button = document.createElement("a");
   button.className = "purchase-button";
 
-  if (item.checkoutUrl && item.checkoutUrl.trim()) {
+  if (item.checkoutUrl) {
     button.href = item.checkoutUrl;
     button.target = "_blank";
     button.rel = "noopener noreferrer";
@@ -1039,9 +1061,7 @@ purchaseItems.forEach(item => {
 });
 
 
-/* ==================================================
-   RENDER ANNOUNCEMENTS
-   ================================================== */
+/* RENDER ANNOUNCEMENTS */
 
 document.getElementById("notices-heading").textContent = noticesTitle;
 document.getElementById("notices-subtitle").textContent = noticesSubtitle;
@@ -1071,9 +1091,7 @@ notices.forEach(notice => {
 });
 
 
-/* ==================================================
-   MOBILE EARLY ACCESS
-   ================================================== */
+/* MOBILE ACCESS */
 
 const VALID_MOBILE_KEY = "QC-EARLY-ACCESS-2026";
 const ACCESS_LENGTH = 60 * 60 * 1000;
@@ -1087,7 +1105,7 @@ const siteContainer = document.getElementById("site-container");
 function getSavedExpiry() {
   try {
     return Number(localStorage.getItem("qc_mobile_expiry") || 0);
-  } catch (error) {
+  } catch (e) {
     return 0;
   }
 }
@@ -1095,17 +1113,15 @@ function getSavedExpiry() {
 function saveExpiry(expiry) {
   try {
     localStorage.setItem("qc_mobile_expiry", String(expiry));
-  } catch (error) {
-    console.warn("Could not save mobile access timer:", error);
+  } catch (e) {
+    console.warn("Could not save mobile access timer.");
   }
 }
 
 function clearExpiry() {
   try {
     localStorage.removeItem("qc_mobile_expiry");
-  } catch (error) {
-    console.warn("Could not clear mobile access:", error);
-  }
+  } catch (e) {}
 }
 
 function unlockMobile() {
@@ -1113,19 +1129,16 @@ function unlockMobile() {
 
   if (enteredKey !== VALID_MOBILE_KEY) {
     keyMessage.textContent = "Invalid key. Please check your key.";
-    keyMessage.style.color = "#ff7777";
-    keyInput.classList.remove("input-shake");
-    void keyInput.offsetWidth;
-    keyInput.classList.add("input-shake");
     return;
   }
 
-  saveExpiry(Date.now() + ACCESS_LENGTH);
+  const expiry = Date.now() + ACCESS_LENGTH;
+  saveExpiry(expiry);
 
   document.documentElement.classList.add("mobile-unlocked");
   siteContainer.classList.add("site-entering");
 
-  keyMessage.textContent = "Access granted! Welcome.";
+  keyMessage.textContent = "Access granted!";
   keyMessage.style.color = "#7dff9b";
 
   gate.classList.add("gate-exiting");
@@ -1148,19 +1161,17 @@ keyInput.addEventListener("keydown", event => {
 });
 
 
-/* ==================================================
-   ONE-HOUR ACCESS COUNTDOWN
-   ================================================== */
+/* ONE-HOUR TIMER */
 
 let accessInterval = null;
 
 function formatTime(milliseconds) {
-  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
 
   return String(minutes).padStart(2, "0") + ":" +
-    String(seconds).padStart(2, "0");
+         String(remainder).padStart(2, "0");
 }
 
 function lockMobile() {
@@ -1181,11 +1192,10 @@ function lockMobile() {
   keyMessage.style.color = "#ff9999";
 
   document.getElementById("access-time").textContent = "00:00";
-  document.getElementById("access-timer").classList.remove("warning");
 }
 
 function updateAccessTimer() {
-  if (!isMobile) return;
+  if (!isMobile || mobileHasLaunched()) return;
 
   const expiry = getSavedExpiry();
   const remaining = expiry - Date.now();
@@ -1197,12 +1207,14 @@ function updateAccessTimer() {
 
   document.getElementById("access-time").textContent = formatTime(remaining);
 
-  const timer = document.getElementById("access-timer");
-  timer.classList.toggle("warning", remaining <= 60000);
+  document.getElementById("access-timer").classList.toggle(
+    "warning",
+    remaining <= 60000
+  );
 }
 
 function startAccessTimer() {
-  if (!isMobile) return;
+  if (!isMobile || mobileHasLaunched()) return;
 
   if (accessInterval) clearInterval(accessInterval);
 
@@ -1210,7 +1222,7 @@ function startAccessTimer() {
   accessInterval = setInterval(updateAccessTimer, 1000);
 }
 
-if (isMobile) {
+if (isMobile && !mobileLaunched) {
   if (getSavedExpiry() > Date.now()) {
     startAccessTimer();
   } else {
@@ -1219,9 +1231,79 @@ if (isMobile) {
 }
 
 
-/* ==================================================
-   SIMULATED ONLINE COUNTER
-   ================================================== */
+/* MOBILE LAUNCH */
+
+function mobileHasLaunched() {
+  return Date.now() >= MOBILE_LAUNCH.getTime();
+}
+
+function launchMobileSupport() {
+  if (!isMobile) return;
+
+  clearExpiry();
+
+  if (accessInterval) {
+    clearInterval(accessInterval);
+    accessInterval = null;
+  }
+
+  document.documentElement.classList.remove("mobile-unlocked");
+  document.documentElement.classList.add("mobile-launched");
+
+  gate.style.display = "none";
+  document.getElementById("access-timer").style.display = "none";
+}
+
+function updateLaunchCountdown() {
+  const output = document.getElementById("launch-timer");
+  const distance = MOBILE_LAUNCH - new Date();
+
+  if (distance <= 0) {
+    output.textContent = "Mobile support is here!";
+    launchMobileSupport();
+    return;
+  }
+
+  const days = Math.floor(distance / 86400000);
+  const hours = Math.floor((distance / 3600000) % 24);
+  const minutes = Math.floor((distance / 60000) % 60);
+  const seconds = Math.floor((distance / 1000) % 60);
+
+  output.textContent =
+    `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+updateLaunchCountdown();
+setInterval(updateLaunchCountdown, 1000);
+
+
+/* BIRTHDAY COUNTDOWN */
+
+const birthdayDate = new Date(2026, 11, 23, 0, 0, 0);
+
+function updateBirthdayCountdown() {
+  const output = document.getElementById("birthday-timer");
+  const distance = birthdayDate - new Date();
+
+  if (distance <= 0) {
+    output.textContent = "HAPPY BIRTHDAY! 🎉";
+    return;
+  }
+
+  const days = Math.floor(distance / 86400000);
+  const hours = Math.floor((distance / 3600000) % 24);
+  const minutes = Math.floor((distance / 60000) % 60);
+  const seconds = Math.floor((distance / 1000) % 60);
+
+  output.textContent =
+    `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+updateBirthdayCountdown();
+setInterval(updateBirthdayCountdown, 1000);
+
+
+/* SIMULATED ONLINE COUNTER */
 
 let onlineCount = 842;
 
@@ -1236,36 +1318,7 @@ function updateOnlineCount() {
 setInterval(updateOnlineCount, 15000 + Math.random() * 10000);
 
 
-/* ==================================================
-   MOBILE SUPPORT LAUNCH COUNTDOWN
-   ================================================== */
-
-const launchDate = new Date(2026, 11, 17, 11, 59, 0);
-
-function updateLaunchCountdown() {
-  const distance = launchDate - new Date();
-  const output = document.getElementById("launch-timer");
-
-  if (distance <= 0) {
-    output.textContent = "Mobile support is here!";
-    return;
-  }
-
-  const days = Math.floor(distance / 86400000);
-  const hours = Math.floor((distance / 3600000) % 24);
-  const minutes = Math.floor((distance / 60000) % 60);
-  const seconds = Math.floor((distance / 1000) % 60);
-
-  output.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-}
-
-updateLaunchCountdown();
-setInterval(updateLaunchCountdown, 1000);
-
-
-/* ==================================================
-   BACKGROUND PARTICLE ANIMATION
-   ================================================== */
+/* PARTICLE BACKGROUND */
 
 const canvas = document.getElementById("particle-canvas");
 const ctx = canvas.getContext("2d");
@@ -1277,15 +1330,15 @@ const particleCount = isIPhone ? 22 : 85;
 const connectParticles = !isIPhone && !isAndroid;
 
 function resizeCanvas() {
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
-  canvas.width = window.innerWidth * pixelRatio;
-  canvas.height = window.innerHeight * pixelRatio;
+  canvas.width = window.innerWidth * ratio;
+  canvas.height = window.innerHeight * ratio;
 
   canvas.style.width = window.innerWidth + "px";
   canvas.style.height = window.innerHeight + "px";
 
-  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 }
 
 function createParticles() {
@@ -1334,7 +1387,8 @@ function drawParticles() {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(other.x, other.y);
-          ctx.strokeStyle = `rgba(180,180,180,${.12 * (1 - distance / 115)})`;
+          ctx.strokeStyle =
+            `rgba(180,180,180,${.12 * (1 - distance / 115)})`;
           ctx.lineWidth = .6;
           ctx.stroke();
         }
