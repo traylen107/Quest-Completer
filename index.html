@@ -3,692 +3,174 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quest Completer — Birthday Celebration!</title>
-<meta name="description" content="Quest Completer birthday celebration!">
-
-<script>
-const ua = navigator.userAgent;
-const isMobile = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
-const savedExpiry = Number(localStorage.getItem("qc_mobile_expiry") || 0);
-
-if (isMobile && savedExpiry > Date.now()) {
-  document.documentElement.classList.add("mobile-unlocked");
-}
-</script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Quest Completer</title>
 <style>
 :root {
-  --pink:#ff70ad;
-  --pink-dark:#ed4e91;
-  --purple:#a78bfa;
-  --blue:#80d8ff;
-  --yellow:#ffe27a;
-  --mint:#91edc5;
-  --ink:#49334d;
-  --muted:#856e89;
-  --white:#fffaff;
-  --border:#f4cce1;
+  --bg:#050505;--panel:#0d0d0d;--panel2:#121212;
+  --border:#242424;--text:#f5f5f5;--muted:#929292;
+  --accent:#7565ff;--green:#38d98a;--red:#ff5d70;
 }
-
-* { box-sizing:border-box; margin:0; padding:0; }
-
-html { scroll-behavior:smooth; }
-
-body {
-  font-family:Arial,Helvetica,sans-serif;
-  color:var(--ink);
-  min-height:100vh;
-  background:
-    radial-gradient(circle at 10% 5%,#ffe0ef 0,transparent 28%),
-    radial-gradient(circle at 90% 15%,#e8ddff 0,transparent 30%),
-    radial-gradient(circle at 50% 80%,#ddf6ff 0,transparent 35%),
-    #fff8fc;
-  overflow-x:hidden;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.container{width:min(1120px,92%);margin:auto}
+nav{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;border-bottom:1px solid #171717}
+.logo{font-size:19px;font-weight:800;white-space:nowrap}
+.logo span{color:var(--accent);margin-right:8px}
+.nav-links{display:flex;gap:19px;align-items:center;flex-wrap:wrap;font-size:13px;color:#aaa}
+.nav-links a:hover{color:white}
+.btn{display:inline-flex;justify-content:center;align-items:center;padding:12px 18px;border-radius:9px;border:1px solid var(--border);font-weight:700;font-size:13px;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.secondary{background:#111}
+.hero{text-align:center;padding:115px 10px 90px}
+.tag{display:inline-block;padding:8px 13px;border:1px solid #302b55;background:#15122a;color:#b8adff;border-radius:30px;font-size:12px;margin-bottom:22px}
+h1{font-size:clamp(42px,7vw,76px);letter-spacing:-4px;line-height:1.04;margin:0 0 22px}
+.hero p{max-width:610px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.8}
+.buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.online{display:inline-flex;align-items:center;gap:9px;margin-top:30px;color:#aaa;font-size:12px}
+.dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 12px #38d98a}
+.online strong{color:#fff;font-size:14px}
+section{padding:65px 0;scroll-margin-top:25px}
+.section-title{text-align:center;font-size:29px;letter-spacing:-1px;margin:0 0 10px}
+.section-subtitle{text-align:center;color:var(--muted);font-size:14px;margin:0 auto 30px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card,.panel,.notice,.download-card,.feedback-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px}
+.card-icon{font-size:24px;color:#9b8fff;margin-bottom:15px}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.notice-list{display:grid;gap:12px}
+.notice h3{margin:0 0 10px}
+.notice p{white-space:pre-wrap;color:#bbb;line-height:1.7;font-size:14px;margin:0}
+.notice small{display:block;color:#777;margin-top:15px}
+.empty{text-align:center;color:#777;border:1px dashed #333;padding:28px;border-radius:12px}
+.video-notice{padding:14px 17px;background:#171522;border:1px solid #302b55;color:#c6c0ff;border-radius:10px;font-size:13px;line-height:1.7;margin-bottom:18px}
+.video-container{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+.video-container iframe{position:absolute;width:100%;height:100%;border:0}
+.download-card{max-width:650px;margin:auto;text-align:center;padding:38px 24px}
+.version{display:inline-block;padding:6px 12px;border:1px solid #333;background:#171717;border-radius:20px;color:#bbb;font-size:12px;margin-bottom:15px}
+.download-card h3{font-size:24px;margin:5px 0 10px}
+.download-card p{color:var(--muted);font-size:14px;margin:0 0 24px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#bbb}
+input,textarea,select{width:100%;background:#080808;color:white;border:1px solid #333;border-radius:9px;padding:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:130px;resize:vertical}
+.form-actions{display:flex;align-items:center;gap:12px;margin-top:15px;flex-wrap:wrap}
+.status{font-size:12px;color:#aaa}
+.profile{display:flex;align-items:center;gap:9px;color:#ddd;font-size:12px}
+.avatar{width:27px;height:27px;border-radius:50%;background:#222;object-fit:cover}
+.owner-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.owner-tabs button{background:#111;border:1px solid #333;color:#aaa;border-radius:8px;padding:9px 13px;font-size:12px}
+.owner-tabs button.active{background:#29234e;border-color:#7565ff;color:white}
+.owner-item{border:1px solid #292929;background:#090909;border-radius:10px;padding:16px;margin-top:10px}
+.owner-item p{white-space:pre-wrap;color:#bbb;line-height:1.6;font-size:13px}
+.owner-item small{color:#777}
+.owner-item button{margin-top:8px}
+.hidden{display:none!important}
+footer{border-top:1px solid #191919;padding:27px 0;color:#666;font-size:12px;text-align:center;margin-top:35px}
+#mobile-gate{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at top,#252044,#08080d 55%);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate-card{width:min(440px,100%);background:#101014;border:1px solid #343044;border-radius:18px;padding:30px;text-align:center;box-shadow:0 20px 80px #0009}
+.gate-card h2{font-size:27px;margin:0 0 12px}
+.gate-card p{color:#aaa;font-size:13px;line-height:1.7}
+.gate-card input{margin:14px 0}
+.gate-error{color:#ff7584;min-height:18px;font-size:12px}
+#access-timer{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:500;background:#171522;border:1px solid #39315e;color:#c9c2ff;border-radius:30px;padding:9px 14px;font-size:11px;box-shadow:0 4px 20px #0008}
+#access-timer.expiring{color:#ff697c;border-color:#71303a}
+.gate-exiting{animation:gateExit .5s forwards}
+@keyframes gateExit{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+.site-entering{animation:siteEnter .65s ease both}
+@keyframes siteEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ nav{align-items:flex-start;flex-direction:column}
+ .nav-links{gap:12px}
+ .hero{padding:75px 5px 55px}
+ h1{letter-spacing:-2px}
+ .cards{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ section{padding:48px 0}
 }
-
-a { color:inherit; text-decoration:none; }
-
-button,a { -webkit-tap-highlight-color:transparent; }
-
-.container {
-  width:min(1100px,91%);
-  margin:auto;
-}
-
-#confetti {
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  z-index:20;
-}
-
-.birthday-strip {
-  text-align:center;
-  padding:10px;
-  color:#754b72;
-  font-size:13px;
-  font-weight:800;
-  letter-spacing:.4px;
-  background:linear-gradient(90deg,#ffd6e9,#e7dcff,#d7f3ff,#fff0b9);
-}
-
-nav {
-  min-height:82px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-  border-bottom:1px solid var(--border);
-}
-
-.logo {
-  font-size:20px;
-  font-weight:900;
-  white-space:nowrap;
-}
-
-.logo span { color:var(--pink-dark); margin-right:8px; }
-
-.nav-links {
-  display:flex;
-  align-items:center;
-  gap:17px;
-  flex-wrap:wrap;
-  color:var(--muted);
-  font-size:13px;
-  font-weight:700;
-}
-
-.nav-links a:hover { color:var(--pink-dark); }
-
-.social {
-  background:white;
-  border:1px solid var(--border);
-  padding:9px 13px;
-  border-radius:20px;
-}
-
-.hero {
-  position:relative;
-  text-align:center;
-  padding:95px 15px 65px;
-}
-
-.hero-decoration {
-  font-size:42px;
-  margin-bottom:18px;
-  animation:bob 3s ease-in-out infinite;
-}
-
-.tag {
-  display:inline-block;
-  background:#fff;
-  border:1px solid #f5bfd9;
-  padding:9px 17px;
-  border-radius:30px;
-  color:var(--pink-dark);
-  font-size:12px;
-  font-weight:800;
-  margin-bottom:24px;
-  box-shadow:0 5px 20px #ed8ab522;
-}
-
-h1 {
-  font-size:clamp(42px,7vw,76px);
-  letter-spacing:-3px;
-  line-height:1.05;
-  margin-bottom:20px;
-  background:linear-gradient(100deg,#ec5798,#9972e9,#48aee4);
-  background-clip:text;
-  -webkit-background-clip:text;
-  color:transparent;
-}
-
-.hero p {
-  color:var(--muted);
-  font-size:16px;
-  line-height:1.8;
-  max-width:590px;
-  margin:0 auto 28px;
-}
-
-.buttons {
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
-.btn {
-  display:inline-block;
-  padding:14px 23px;
-  border-radius:30px;
-  font-size:14px;
-  font-weight:800;
-  transition:.2s;
-}
-
-.btn:hover { transform:translateY(-3px); }
-
-.primary {
-  color:white;
-  background:linear-gradient(110deg,#f46ca8,#a17be9);
-  box-shadow:0 7px 20px #e879aa44;
-}
-
-.secondary {
-  background:white;
-  border:1px solid var(--border);
-  color:#825e91;
-}
-
-.online-counter {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  background:#fff;
-  border:1px solid var(--border);
-  border-radius:30px;
-  padding:9px 15px;
-  margin-top:25px;
-  color:var(--muted);
-  font-size:12px;
-  font-weight:700;
-}
-
-.online-dot {
-  width:8px;
-  height:8px;
-  background:#52d69a;
-  border-radius:50%;
-  box-shadow:0 0 10px #52d69a;
-}
-
-.birthday-card {
-  max-width:780px;
-  margin:15px auto 0;
-  padding:30px 22px;
-  text-align:center;
-  background:linear-gradient(130deg,#fff0f7,#f2eaff,#e8f8ff);
-  border:2px solid white;
-  border-radius:25px;
-  box-shadow:0 12px 35px #c77ca622;
-}
-
-.birthday-card .cake { font-size:43px; }
-
-.birthday-card h2 {
-  font-size:clamp(23px,4vw,34px);
-  margin:10px 0;
-  color:#b64f91;
-}
-
-.birthday-card p {
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
-}
-
-.countdown {
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-top:23px;
-}
-
-.time-box {
-  min-width:83px;
-  padding:15px 12px;
-  border-radius:17px;
-  background:white;
-  border:1px solid #f2c9e1;
-  box-shadow:0 5px 14px #d68ab522;
-}
-
-.time-box strong {
-  display:block;
-  font-size:27px;
-  color:#bb5d9b;
-}
-
-.time-box span {
-  display:block;
-  font-size:10px;
-  color:var(--muted);
-  font-weight:800;
-  margin-top:4px;
-  text-transform:uppercase;
-}
-
-section { padding:60px 0; }
-
-.section-title {
-  text-align:center;
-  font-size:29px;
-  margin-bottom:11px;
-  color:#8d5790;
-}
-
-.section-subtitle {
-  text-align:center;
-  color:var(--muted);
-  font-size:14px;
-  margin-bottom:35px;
-}
-
-.cards,.notices-grid,.purchase-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:17px;
-}
-
-.card,.notice-card,.purchase-card,.download-card,.video-container {
-  background:#ffffffd9;
-  border:1px solid var(--border);
-  border-radius:19px;
-  box-shadow:0 8px 24px #b9769c12;
-}
-
-.card,.notice-card,.purchase-card { padding:25px; }
-
-.card:hover,.notice-card:hover,.purchase-card:hover {
-  transform:translateY(-4px);
-  transition:.2s;
-  box-shadow:0 12px 27px #bd7ea82b;
-}
-
-.card-icon { font-size:30px; margin-bottom:15px; }
-
-.card h3,.notice-card h3,.purchase-card h3 {
-  font-size:17px;
-  margin-bottom:10px;
-  color:#87558c;
-}
-
-.card p,.notice-card p,.purchase-card p {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.8;
-}
-
-.notices-grid { grid-template-columns:repeat(2,1fr); }
-
-.notice-author {
-  display:block;
-  color:#bd70a1;
-  font-size:12px;
-  font-weight:700;
-  margin-top:16px;
-}
-
-.video-notice {
-  max-width:850px;
-  margin:0 auto 17px;
-  padding:16px;
-  background:#fff0c9;
-  border:1px solid #f1d991;
-  border-radius:13px;
-  color:#866b37;
-  font-size:13px;
-  line-height:1.7;
-}
-
-.video-container {
-  max-width:850px;
-  margin:auto;
-  padding:12px;
-}
-
-.video-container iframe {
-  display:block;
-  width:100%;
-  aspect-ratio:16/9;
-  border:0;
-  border-radius:12px;
-}
-
-.download-card {
-  max-width:650px;
-  margin:auto;
-  text-align:center;
-  padding:40px 25px;
-  background:linear-gradient(140deg,#fff,#fff0f7);
-}
-
-.version {
-  display:inline-block;
-  background:#fce0ef;
-  color:#a34f81;
-  padding:7px 13px;
-  border-radius:20px;
-  font-size:12px;
-  font-weight:800;
-  margin-bottom:18px;
-}
-
-.download-card h3 { font-size:25px; margin-bottom:12px; }
-
-.download-card p {
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
-  margin-bottom:24px;
-}
-
-.purchase-grid { grid-template-columns:repeat(3,1fr); }
-
-.purchase-card {
-  display:flex;
-  flex-direction:column;
-  background:linear-gradient(145deg,#fff,#fff4fa);
-}
-
-.purchase-card p { flex:1; margin-bottom:18px; }
-
-.purchase-price {
-  font-size:24px;
-  font-weight:900;
-  color:#b65794;
-  margin:5px 0 17px;
-}
-
-.purchase-button {
-  display:block;
-  text-align:center;
-  padding:12px;
-  border-radius:25px;
-  color:white;
-  background:linear-gradient(100deg,#f16da9,#a17be9);
-  font-size:13px;
-  font-weight:800;
-}
-
-.purchase-note {
-  max-width:720px;
-  margin:20px auto 0;
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.7;
-}
-
-footer {
-  text-align:center;
-  padding:30px 10px;
-  margin-top:35px;
-  border-top:1px solid var(--border);
-  color:var(--muted);
-  font-size:12px;
-}
-
-.floating {
-  position:fixed;
-  pointer-events:none;
-  z-index:0;
-  opacity:.65;
-  animation:bob 4s ease-in-out infinite;
-}
-
-.float-one { top:22%; left:3%; font-size:38px; }
-.float-two { top:43%; right:3%; font-size:35px; animation-delay:1s; }
-.float-three { top:76%; left:4%; font-size:30px; animation-delay:2s; }
-
-@keyframes bob {
-  0%,100% { transform:translateY(0) rotate(-4deg); }
-  50% { transform:translateY(-13px) rotate(5deg); }
-}
-
-/* MOBILE ACCESS GATE */
-#mobile-gate {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:100;
-  background:linear-gradient(145deg,#ffe2f0,#eee2ff,#ddf6ff);
-  align-items:center;
-  justify-content:center;
-  padding:22px;
-}
-
-.mobile-device #mobile-gate { display:flex; }
-.mobile-unlocked #mobile-gate { display:none; }
-
-.gate-card {
-  width:min(430px,100%);
-  text-align:center;
-  padding:35px 25px;
-  border-radius:25px;
-  background:#ffffffed;
-  border:2px solid white;
-  box-shadow:0 15px 50px #a96caa30;
-}
-
-.gate-card .gate-cake { font-size:55px; }
-
-.gate-card h2 {
-  color:#b65391;
-  margin:15px 0 10px;
-}
-
-.gate-card p {
-  color:var(--muted);
-  line-height:1.7;
-  font-size:14px;
-}
-
-.gate-card input {
-  width:100%;
-  padding:15px;
-  margin:20px 0 12px;
-  border:1px solid #e9b9d7;
-  border-radius:12px;
-  background:#fff8fc;
-  color:var(--ink);
-  font-size:15px;
-  text-align:center;
-  outline:none;
-}
-
-.gate-card button {
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:30px;
-  background:linear-gradient(100deg,#f16da9,#a17be9);
-  color:white;
-  font-weight:800;
-  cursor:pointer;
-}
-
-#key-message {
-  min-height:22px;
-  margin-top:13px;
-  font-size:12px;
-  font-weight:700;
-  color:#d34f83;
-}
-
-#access-timer {
-  display:none;
-  position:fixed;
-  bottom:12px;
-  left:50%;
-  transform:translateX(-50%);
-  z-index:30;
-  background:#fff;
-  border:1px solid var(--border);
-  border-radius:30px;
-  padding:10px 16px;
-  box-shadow:0 5px 20px #a96caa22;
-  font-size:12px;
-  font-weight:800;
-  color:#a34f81;
-  white-space:nowrap;
-}
-
-.mobile-unlocked #access-timer { display:block; }
-.gate-exiting { animation:gateExit .8s forwards; }
-
-@keyframes gateExit {
-  to { opacity:0; transform:translateY(-35px); }
-}
-
-.site-entering { animation:siteEnter .9s ease both; }
-
-@keyframes siteEnter {
-  from { opacity:0; transform:translateY(20px); }
-  to { opacity:1; transform:translateY(0); }
-}
-
-@media(max-width:750px) {
-  nav { padding:18px 0; flex-wrap:wrap; }
-  .nav-links { gap:10px; font-size:12px; }
-  .hero { padding:70px 8px 45px; }
-  h1 { letter-spacing:-2px; }
-  .cards,.notices-grid,.purchase-grid { grid-template-columns:1fr; }
-  .float-one { left:1%; }
-  .float-two { right:1%; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation-duration:.01ms !important;
-    animation-iteration-count:1 !important;
-    scroll-behavior:auto !important;
-    transition:none !important;
-  }
-}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-<canvas id="confetti"></canvas>
 
-<div class="floating float-one">🎈</div>
-<div class="floating float-two">🎁</div>
-<div class="floating float-three">⭐</div>
-
-<div id="mobile-gate">
+<div id="mobile-gate" class="hidden">
   <div class="gate-card">
-    <div class="gate-cake">🎂</div>
-    <h2>Quest Completer Birthday!</h2>
-    <p>Mobile early access is available with an access key. Enter your key below to unlock one hour of access.</p>
-    <input id="early-access-key" type="text" placeholder="Enter your access key" autocomplete="off">
-    <button id="unlock-button">Unlock Birthday Access 🎉</button>
-    <div id="key-message"></div>
+    <div class="tag">QUEST COMPLETER · MOBILE ACCESS</div>
+    <h2>Early mobile access</h2>
+    <p>Enter your access key to unlock Quest Completer on this device for one hour.</p>
+    <input id="early-access-key" type="text" placeholder="Enter access key" autocomplete="off">
+    <button class="btn primary" id="unlock-button" style="width:100%">Unlock access</button>
+    <div class="gate-error" id="key-message"></div>
+    <p>Access stays unlocked on this browser until the timer expires.</p>
   </div>
 </div>
 
-<div id="access-timer">Access expires in: 60:00</div>
-
-<div class="birthday-strip">
-  🎉 QUEST COMPLETER BIRTHDAY CELEBRATION · DECEMBER 23 🎉
-</div>
-
-<div class="container" id="site-container">
-
+<div id="site-container" class="container">
 <nav>
-  <a class="logo" href="#"><span>🎂</span>Quest Completer</a>
+  <a class="logo" href="#"><span>◈</span>Quest Completer</a>
   <div class="nav-links">
     <a href="#">Home</a>
     <a href="#about">About</a>
-    <a href="#notices">Announcements</a>
+    <a href="#announcements">Announcements</a>
     <a href="#tutorial">Tutorial</a>
     <a href="#download">Download</a>
-    <a href="#purchase">Purchase</a>
-    <a class="social" href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener noreferrer">Discord ↗</a>
-    <a class="social" href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+    <a href="#support">Support</a>
+    <a href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener">Discord ↗</a>
+    <a href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener">YouTube ↗</a>
+    <a class="btn secondary" id="login-button" href="https://quest-completer-auth.traylen107.workers.dev/auth/discord">Login with Discord</a>
+    <span class="profile hidden" id="profile-area"></span>
   </div>
 </nav>
 
 <main>
   <div class="hero">
-    <div class="hero-decoration">🎈 🎂 🎉</div>
-    <div class="tag">🎊 It's birthday season!</div>
-    <h1>Quest Completer<br>Birthday Celebration!</h1>
-    <p>
-      We're celebrating another year of Quest Completer!
-      Join the celebration and enjoy the birthday-themed website.
-    </p>
+    <div class="tag">Introducing Quest Completer</div>
+    <h1>Quest completion,<br>made simple.</h1>
+    <p>A simple desktop application for Discord quest completion. Get started with Quest Completer today.</p>
     <div class="buttons">
-      <a class="btn primary" href="#download">Download now 🎁</a>
-      <a class="btn secondary" href="#about">Explore the site</a>
+      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download now →</a>
+      <a class="btn secondary" href="#about">Learn more</a>
     </div>
-    <div class="online-counter">
-      <span class="online-dot"></span>
-      <span id="online-number">842</span> people online
-      <span>· Demo counter</span>
-    </div>
-  </div>
-
-  <div class="birthday-card">
-    <div class="cake">🎂</div>
-    <h2>Quest Completer turns another year older!</h2>
-    <p>December 23, 2026 · Help us celebrate!</p>
-    <div class="countdown" id="birthday-countdown">
-      <div class="time-box"><strong id="days">00</strong><span>Days</span></div>
-      <div class="time-box"><strong id="hours">00</strong><span>Hours</span></div>
-      <div class="time-box"><strong id="minutes">00</strong><span>Minutes</span></div>
-      <div class="time-box"><strong id="seconds">00</strong><span>Seconds</span></div>
-    </div>
-    <p id="birthday-message" style="margin-top:18px;font-weight:800;color:#b65391;"></p>
+    <div class="online"><span class="dot"></span><strong id="online-count">800</strong> people online</div>
   </div>
 
   <section id="about">
-    <h2 class="section-title">Why Quest Completer? 🎀</h2>
+    <h2 class="section-title">Why Quest Completer?</h2>
     <p class="section-subtitle">A straightforward experience from start to finish.</p>
     <div class="cards">
-      <div class="card">
-        <div class="card-icon">◈</div>
-        <h3>Simple Interface</h3>
-        <p>We have a clean interface, hundreds of games, and multiple added weekly.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">⚡</div>
-        <h3>Easy Download</h3>
-        <p>Easy download, no key systems, and a straightforward experience.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🎁</div>
-        <h3>Community</h3>
-        <p>Join the Discord for updates, announcements, and support.</p>
-      </div>
+      <div class="card"><div class="card-icon">◈</div><h3>Simple Interface</h3><p>A clean interface, hundreds of games, and more added regularly.</p></div>
+      <div class="card"><div class="card-icon">⚡</div><h3>Easy Download</h3><p>Get started with a straightforward download process.</p></div>
+      <div class="card"><div class="card-icon">⬡</div><h3>Community</h3><p>Join the Discord for updates, announcements, and support.</p></div>
     </div>
   </section>
 
-  <section id="notices">
-    <h2 class="section-title" id="notices-heading">Announcements 🎉</h2>
-    <p class="section-subtitle" id="notices-subtitle">Messages, updates, and more.</p>
-    <div class="notices-grid" id="notices-grid"></div>
+  <section id="announcements">
+    <h2 class="section-title">Announcements</h2>
+    <p class="section-subtitle">Updates and messages from the Quest Completer team.</p>
+    <div class="notice-list" id="announcement-list"><div class="empty">Loading announcements...</div></div>
   </section>
 
   <section id="tutorial">
-    <h2 class="section-title">Video Tutorial 🎬</h2>
+    <h2 class="section-title">Video Tutorial</h2>
     <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
-    <div class="video-notice">
-      <strong>ⓘ Outdated tutorial:</strong>
-      This video was recorded before the Quest Completer website was created.
-      Some steps or visuals may look different from the current version.
-      Please use this website for the latest download and updates.
-    </div>
+    <div class="video-notice"><strong>ⓘ Outdated tutorial:</strong> This video was recorded before the website was created. Some steps or visuals may look different from the current version.</div>
     <div class="video-container">
-      <iframe
-        src="https://www.youtube-nocookie.com/embed/-bFvOrECfAs?start=1"
-        title="Quest Completer YouTube Tutorial"
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen>
-      </iframe>
+      <iframe src="https://www.youtube-nocookie.com/embed/-bFvOrECfAs?start=1" title="Quest Completer YouTube Tutorial" loading="lazy" allowfullscreen></iframe>
     </div>
   </section>
 
   <section id="download">
-    <h2 class="section-title">Ready to get started? 🎁</h2>
+    <h2 class="section-title">Ready to get started?</h2>
     <p class="section-subtitle">Download the latest version.</p>
     <div class="download-card">
       <div class="version">Version 1.2.2</div>
@@ -698,320 +180,347 @@ footer {
     </div>
   </section>
 
-  <section id="purchase">
-    <h2 class="section-title">Purchase 💝</h2>
-    <p class="section-subtitle">Explore available extras and services.</p>
-    <div class="purchase-grid" id="purchase-grid"></div>
-    <p class="purchase-note">
-      These purchase buttons currently link to a prank video, not a payment checkout.
-      No payment is processed through these links.
-    </p>
+  <section id="support">
+    <h2 class="section-title">Support & Feedback</h2>
+    <p class="section-subtitle">Found a bug, have an idea, or need help? Send a message.</p>
+    <div class="panel">
+      <form id="feedback-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="feedback-category">Category</label>
+            <select id="feedback-category">
+              <option>Bug Report</option><option>Suggestion</option><option>Question</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="feedback-name">Name (optional)</label>
+            <input id="feedback-name" maxlength="60" placeholder="Your name">
+          </div>
+          <div class="field full">
+            <label for="feedback-message">Your message</label>
+            <textarea id="feedback-message" maxlength="2000" required placeholder="Tell us what's on your mind..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" type="submit">Send feedback</button>
+          <span class="status" id="feedback-status"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="owner-dashboard" class="hidden">
+    <h2 class="section-title">Owner Dashboard</h2>
+    <p class="section-subtitle">Manage announcements and review community feedback.</p>
+    <div class="panel">
+      <div class="owner-tabs">
+        <button class="active" data-tab="owner-announcements">Post announcement</button>
+        <button data-tab="owner-feedback">Feedback inbox</button>
+      </div>
+      <div id="owner-announcements">
+        <form id="announcement-form">
+          <div class="field">
+            <label for="announcement-title">Announcement title</label>
+            <input id="announcement-title" maxlength="100" required placeholder="What's new?">
+          </div>
+          <div class="field" style="margin-top:13px">
+            <label for="announcement-message">Announcement message</label>
+            <textarea id="announcement-message" maxlength="2000" required placeholder="Write your announcement..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Publish announcement</button>
+            <span class="status" id="announcement-status"></span>
+          </div>
+        </form>
+      </div>
+      <div id="owner-feedback" class="hidden">
+        <div class="form-actions">
+          <button class="btn secondary" id="refresh-feedback" type="button">Refresh inbox</button>
+          <span class="status" id="inbox-status"></span>
+        </div>
+        <div id="feedback-inbox"></div>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer>
-  🎂 © 2026 Quest Completer. All rights reserved. 🎉
-</footer>
+<footer>© 2026 Quest Completer. All rights reserved.</footer>
 </div>
 
+<div id="access-timer" class="hidden">Mobile access expires in <strong id="timer-value">60:00</strong></div>
+
 <script>
-/* EDIT ANNOUNCEMENTS HERE */
-const noticesTitle = "Announcements 🎉";
-const noticesSubtitle = "Messages, updates, and more.";
-
-const notices = [
-  {
-    title: "Giveaway",
-    message: "There is a hidden code in one of the games on the application, DM taimoneyraps if found.",
-    author: "taimoneyraps"
-  },
-  {
-    title: "Custom Note",
-    message: "DM me or staff to have a custom note here",
-    author: "costs $4.99 for 1 week"
-  }
-];
-
-/* EDIT PURCHASE ITEMS HERE */
-const prankUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1";
-
-const purchaseItems = [
-  {
-    name: "1 Week Custom Card",
-    description: "Get a custom card you can edit, all users will be able to view.",
-    price: "$4.99 USD",
-    checkoutUrl: prankUrl
-  },
-  {
-    name: "1 Month Custom Card",
-    description: "Longer time, lower price.",
-    price: "$19.99 USD",
-    checkoutUrl: prankUrl
-  },
-  {
-    name: "1 Year Custom Card",
-    description: "Even better price, for an entire year.",
-    price: "$99.99 USD",
-    checkoutUrl: prankUrl
-  }
-];
-
-/* DISPLAY ANNOUNCEMENTS */
-document.getElementById("notices-heading").textContent = noticesTitle;
-document.getElementById("notices-subtitle").textContent = noticesSubtitle;
-
-const noticesGrid = document.getElementById("notices-grid");
-
-notices.forEach(notice => {
-  const card = document.createElement("article");
-  card.className = "notice-card";
-
-  const title = document.createElement("h3");
-  title.textContent = notice.title;
-
-  const message = document.createElement("p");
-  message.textContent = notice.message;
-
-  card.append(title, message);
-
-  if (notice.author) {
-    const author = document.createElement("span");
-    author.className = "notice-author";
-    author.textContent = "— " + notice.author;
-    card.appendChild(author);
-  }
-
-  noticesGrid.appendChild(card);
-});
-
-/* DISPLAY PURCHASE ITEMS */
-const purchaseGrid = document.getElementById("purchase-grid");
-
-purchaseItems.forEach(item => {
-  const card = document.createElement("article");
-  card.className = "purchase-card";
-
-  const title = document.createElement("h3");
-  title.textContent = item.name;
-
-  const description = document.createElement("p");
-  description.textContent = item.description;
-
-  const price = document.createElement("div");
-  price.className = "purchase-price";
-  price.textContent = item.price;
-
-  const button = document.createElement("a");
-  button.className = "purchase-button";
-  button.href = item.checkoutUrl;
-  button.target = "_blank";
-  button.rel = "noopener noreferrer";
-  button.textContent = "Purchase →";
-
-  card.append(title, description, price, button);
-  purchaseGrid.appendChild(card);
-});
-
-/* BIRTHDAY COUNTDOWN */
-const birthdayDate = new Date(2026, 11, 23, 0, 0, 0);
-
-function updateBirthdayCountdown() {
-  const now = new Date();
-  const distance = birthdayDate.getTime() - now.getTime();
-
-  if (distance <= 0) {
-    document.getElementById("days").textContent = "00";
-    document.getElementById("hours").textContent = "00";
-    document.getElementById("minutes").textContent = "00";
-    document.getElementById("seconds").textContent = "00";
-    document.getElementById("birthday-message").textContent =
-      "🎉 HAPPY BIRTHDAY, QUEST COMPLETER! 🎉";
-    return;
-  }
-
-  document.getElementById("days").textContent =
-    String(Math.floor(distance / 86400000)).padStart(2, "0");
-  document.getElementById("hours").textContent =
-    String(Math.floor((distance % 86400000) / 3600000)).padStart(2, "0");
-  document.getElementById("minutes").textContent =
-    String(Math.floor((distance % 3600000) / 60000)).padStart(2, "0");
-  document.getElementById("seconds").textContent =
-    String(Math.floor((distance % 60000) / 1000)).padStart(2, "0");
-}
-
-updateBirthdayCountdown();
-setInterval(updateBirthdayCountdown, 1000);
-
-/* SIMULATED ONLINE COUNTER */
-let onlineCount = 2,401;
-const onlineNumber = document.getElementById("online-number");
-
-setInterval(() => {
-  onlineCount += Math.floor(Math.random() * 31) - 15;
-  onlineCount = Math.max(400, Math.min(1400, onlineCount));
-  onlineNumber.textContent = onlineCount.toLocaleString();
-}, 15000 + Math.random() * 10000);
-
-/* CONFETTI */
-const canvas = document.getElementById("confetti");
-const ctx = canvas.getContext("2d");
-let pieces = [];
-
-function resizeCanvas() {
-  canvas.width = window.innerWidth * devicePixelRatio;
-  canvas.height = window.innerHeight * devicePixelRatio;
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-}
-
-function createPiece() {
-  return {
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight - window.innerHeight,
-    size: Math.random() * 7 + 4,
-    speed: Math.random() * 1.5 + .6,
-    drift: Math.random() * 1.2 - .6,
-    rotation: Math.random() * 360,
-    spin: Math.random() * 3 - 1.5,
-    color: ["#ff70ad","#a78bfa","#80d8ff","#ffe27a","#91edc5"][Math.floor(Math.random()*5)]
-  };
-}
-
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function drawConfetti() {
-  if (reduceMotion) return;
-
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-  pieces.forEach(piece => {
-    piece.y += piece.speed;
-    piece.x += piece.drift;
-    piece.rotation += piece.spin;
-
-    if (piece.y > window.innerHeight + 20) {
-      piece.y = -20;
-      piece.x = Math.random() * window.innerWidth;
-    }
-
-    ctx.save();
-    ctx.translate(piece.x, piece.y);
-    ctx.rotate(piece.rotation * Math.PI / 180);
-    ctx.fillStyle = piece.color;
-    ctx.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * .65);
-    ctx.restore();
-  });
-
-  requestAnimationFrame(drawConfetti);
-}
-
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
-
-if (!reduceMotion) {
-  const amount = window.innerWidth < 700 ? 35 : 85;
-  pieces = Array.from({length:amount}, createPiece);
-  drawConfetti();
-}
-
-/* MOBILE ONE-HOUR ACCESS */
+const API = "https://quest-completer-auth.traylen107.workers.dev";
+const MOBILE_KEY = "QC-EARLY-ACCESS-2026";
 const ACCESS_LENGTH = 60 * 60 * 1000;
-const VALID_MOBILE_KEY = "QC-EARLY-ACCESS-2026";
+const EXPIRY_KEY = "qc_mobile_expiry";
+
+const ua = navigator.userAgent || "";
+const isMobile = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
 const gate = document.getElementById("mobile-gate");
-const keyInput = document.getElementById("early-access-key");
-const keyMessage = document.getElementById("key-message");
-const siteContainer = document.getElementById("site-container");
-const accessTimer = document.getElementById("access-timer");
+const site = document.getElementById("site-container");
+const timer = document.getElementById("access-timer");
 
-if (isMobile) {
-  document.documentElement.classList.add("mobile-device");
-}
-
-function startAccessTimer() {
+function showGate() {
   if (!isMobile) return;
-
-  accessTimer.style.display = "block";
-
-  function update() {
-    const expiry = Number(localStorage.getItem("qc_mobile_expiry") || 0);
-    const remaining = expiry - Date.now();
-
-    if (remaining <= 0) {
-      lockMobile();
-      return;
-    }
-
-    const minutes = Math.floor(remaining / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
-
-    accessTimer.textContent =
-      "Access expires in: " +
-      String(minutes).padStart(2, "0") + ":" +
-      String(seconds).padStart(2, "0");
-
-    accessTimer.style.color = remaining < 60000 ? "#d94c68" : "#a34f81";
-  }
-
-  update();
-  if (window.accessInterval) clearInterval(window.accessInterval);
-  window.accessInterval = setInterval(update, 1000);
+  gate.classList.remove("hidden");
+  site.classList.add("hidden");
+  timer.classList.add("hidden");
 }
 
 function unlockMobile() {
-  localStorage.setItem("qc_mobile_expiry", String(Date.now() + ACCESS_LENGTH));
-  document.documentElement.classList.add("mobile-unlocked");
-
+  const expires = Date.now() + ACCESS_LENGTH;
+  localStorage.setItem(EXPIRY_KEY, String(expires));
   gate.classList.add("gate-exiting");
-  siteContainer.classList.add("site-entering");
-
   setTimeout(() => {
-    gate.style.display = "none";
+    gate.classList.add("hidden");
     gate.classList.remove("gate-exiting");
-  }, 850);
-
-  startAccessTimer();
+    site.classList.remove("hidden");
+    site.classList.add("site-entering");
+    timer.classList.remove("hidden");
+    updateTimer();
+  }, 500);
 }
 
 function lockMobile() {
-  if (window.accessInterval) clearInterval(window.accessInterval);
+  localStorage.removeItem(EXPIRY_KEY);
+  site.classList.add("hidden");
+  timer.classList.add("hidden");
+  document.getElementById("key-message").textContent =
+    "Your one-hour access has expired. Enter your key again.";
+  showGate();
+}
 
-  localStorage.removeItem("qc_mobile_expiry");
-  document.documentElement.classList.remove("mobile-unlocked");
+function updateTimer() {
+  if (!isMobile) return;
+  const expires = Number(localStorage.getItem(EXPIRY_KEY) || 0);
+  const remaining = expires - Date.now();
+  if (remaining <= 0) {
+    lockMobile();
+    return;
+  }
+  const minutes = Math.floor(remaining / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  document.getElementById("timer-value").textContent =
+    `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+  timer.classList.toggle("expiring", remaining < 60000);
+}
 
-  gate.style.display = "flex";
-  gate.classList.remove("gate-exiting");
-  accessTimer.style.display = "none";
-
-  keyInput.value = "";
-  keyMessage.textContent = "Your one-hour access has expired. Enter your key again.";
+if (isMobile) {
+  const expiry = Number(localStorage.getItem(EXPIRY_KEY) || 0);
+  if (expiry > Date.now()) {
+    site.classList.remove("hidden");
+    timer.classList.remove("hidden");
+    updateTimer();
+  } else {
+    showGate();
+  }
+  setInterval(updateTimer, 1000);
 }
 
 document.getElementById("unlock-button").addEventListener("click", () => {
-  const entered = keyInput.value.trim().toUpperCase();
-
-  if (entered === VALID_MOBILE_KEY) {
-    keyMessage.textContent = "Access granted! Enjoy the celebration!";
+  const value = document.getElementById("early-access-key").value.trim().toUpperCase();
+  if (value === MOBILE_KEY) {
+    document.getElementById("key-message").textContent = "";
     unlockMobile();
   } else {
-    keyMessage.textContent = "That key isn't correct. Try again.";
+    document.getElementById("key-message").textContent = "That access key is not correct.";
   }
 });
 
-keyInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    document.getElementById("unlock-button").click();
-  }
+document.getElementById("early-access-key").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("unlock-button").click();
 });
 
-if (isMobile) {
-  const expiry = Number(localStorage.getItem("qc_mobile_expiry") || 0);
+// Birthday countdown: December 23, 2026 at local midnight.
+const birthday = new Date(2026, 11, 23, 0, 0, 0);
+const birthdayTag = document.querySelector(".hero .tag");
+function updateBirthday() {
+  const distance = birthday.getTime() - Date.now();
+  if (distance <= 0) {
+    birthdayTag.textContent = "Happy Birthday, Quest Completer!";
+    return;
+  }
+  const days = Math.floor(distance / 86400000);
+  const hours = Math.floor((distance % 86400000) / 3600000);
+  const minutes = Math.floor((distance % 3600000) / 60000);
+  const seconds = Math.floor((distance % 60000) / 1000);
+  birthdayTag.textContent =
+    `Quest Completer birthday in ${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+updateBirthday();
+setInterval(updateBirthday, 1000);
 
-  if (expiry > Date.now()) {
-    document.documentElement.classList.add("mobile-unlocked");
-    startAccessTimer();
-  } else {
-    localStorage.removeItem("qc_mobile_expiry");
+// Visual counter between requested bounds.
+const onlineCount = document.getElementById("online-count");
+let currentOnline = 800 + Math.floor(Math.random() * 5201);
+function updateOnline() {
+  const change = Math.floor(Math.random() * 301) - 150;
+  currentOnline = Math.max(800, Math.min(6000, currentOnline + change));
+  onlineCount.textContent = currentOnline.toLocaleString();
+}
+onlineCount.textContent = currentOnline.toLocaleString();
+setInterval(updateOnline, 15000 + Math.random() * 10000);
+
+async function api(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    credentials: "include",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+let currentUser = null;
+
+async function loadAnnouncements() {
+  const list = document.getElementById("announcement-list");
+  try {
+    const data = await api("/api/announcements");
+    if (!data.announcements.length) {
+      list.innerHTML = '<div class="empty">No announcements yet. Check back later!</div>';
+      return;
+    }
+    list.innerHTML = data.announcements.map(item => `
+      <article class="notice">
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.message)}</p>
+        <small>Posted by ${escapeHTML(item.author)} · ${new Date(item.createdAt).toLocaleString()}</small>
+      </article>`).join("");
+  } catch (error) {
+    list.innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
   }
 }
+
+async function loadProfile() {
+  try {
+    const data = await api("/api/me");
+    if (!data.loggedIn) return;
+    currentUser = data.user;
+    document.getElementById("login-button").classList.add("hidden");
+    const profile = document.getElementById("profile-area");
+    const avatarURL = currentUser.avatar
+      ? `https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png`
+      : "";
+    profile.innerHTML = `
+      ${avatarURL ? `<img class="avatar" src="${avatarURL}" alt="">` : ""}
+      <span>${escapeHTML(currentUser.username)}${currentUser.role === "Owner" ? " · Owner" : ""}</span>
+      <button class="btn secondary" id="logout-button">Logout</button>`;
+    profile.classList.remove("hidden");
+    document.getElementById("logout-button").addEventListener("click", async () => {
+      await api("/auth/logout", { method: "POST" });
+      location.reload();
+    });
+
+    if (currentUser.role === "Owner") {
+      document.getElementById("owner-dashboard").classList.remove("hidden");
+    }
+  } catch (error) {
+    console.warn("Login status:", error.message);
+  }
+}
+
+document.getElementById("feedback-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = document.getElementById("feedback-status");
+  status.textContent = "Sending...";
+  try {
+    await api("/api/feedback", {
+      method: "POST",
+      body: JSON.stringify({
+        category: document.getElementById("feedback-category").value,
+        message: document.getElementById("feedback-message").value
+      })
+    });
+    status.textContent = "Feedback sent. Thank you!";
+    event.target.reset();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+document.getElementById("announcement-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = document.getElementById("announcement-status");
+  status.textContent = "Publishing...";
+  try {
+    await api("/api/announcements", {
+      method: "POST",
+      body: JSON.stringify({
+        title: document.getElementById("announcement-title").value,
+        message: document.getElementById("announcement-message").value
+      })
+    });
+    status.textContent = "Announcement published!";
+    event.target.reset();
+    await loadAnnouncements();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+async function loadFeedback() {
+  const inbox = document.getElementById("feedback-inbox");
+  const status = document.getElementById("inbox-status");
+  status.textContent = "Loading...";
+  try {
+    const data = await api("/api/feedback");
+    status.textContent = `${data.feedback.length} submission(s)`;
+    if (!data.feedback.length) {
+      inbox.innerHTML = '<div class="empty">Your inbox is empty.</div>';
+      return;
+    }
+    inbox.innerHTML = data.feedback.map(item => `
+      <article class="owner-item">
+        <strong>${escapeHTML(item.category)}</strong>
+        <small> · ${escapeHTML(item.username)} · ${new Date(item.createdAt).toLocaleString()}</small>
+        <p>${escapeHTML(item.message)}</p>
+        <button class="btn secondary" data-delete-feedback="${escapeHTML(item.id)}">Delete</button>
+      </article>`).join("");
+    inbox.querySelectorAll("[data-delete-feedback]").forEach(button => {
+      button.addEventListener("click", async () => {
+        if (!confirm("Delete this feedback submission?")) return;
+        try {
+          await api("/api/feedback/" + encodeURIComponent(button.dataset.deleteFeedback), {
+            method: "DELETE"
+          });
+          await loadFeedback();
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      });
+    });
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+document.getElementById("refresh-feedback").addEventListener("click", loadFeedback);
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById("owner-announcements").classList.toggle(
+      "hidden", button.dataset.tab !== "owner-announcements"
+    );
+    document.getElementById("owner-feedback").classList.toggle(
+      "hidden", button.dataset.tab !== "owner-feedback"
+    );
+    if (button.dataset.tab === "owner-feedback") loadFeedback();
+  });
+});
+
+loadAnnouncements();
+loadProfile();
 </script>
 </body>
 </html>
