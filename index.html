@@ -1,599 +1,253 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101114">
-<title>Quest Completer</title>
-<style>
-:root {
-  --bg:#101114;--surface:#181a1f;--surface2:#202228;
-  --border:#303239;--text:#f4f4f5;--muted:#a1a1aa;
-  --accent:#8b75f5;--accent-hover:#a08fff;--green:#4ade80;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:85px}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
-body> :not(#ambient-bg){position:relative;z-index:1}
-button,input,textarea{font:inherit}
-button,a{-webkit-tap-highlight-color:transparent}
-a{color:inherit;text-decoration:none}
-.hidden{display:none!important}
-.container{width:min(1080px,calc(100% - 40px));margin:auto}
-header{height:70px;position:sticky;top:0;z-index:10;background:#101114f2;border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
-nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{font-size:18px;font-weight:750;letter-spacing:-.5px}
-.logo span{color:var(--accent)}
-.nav-links{display:flex;gap:25px;font-size:13px;color:var(--muted)}
-.nav-links a:hover{color:white}
-.nav-right{display:flex;align-items:center;gap:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:white;font-weight:650;font-size:13px;cursor:pointer;transition:.18s}
-.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:white}
-.btn-primary:hover{background:var(--accent-hover)}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.hero{padding:100px 0 85px;border-bottom:1px solid var(--border)}
-.hero-inner{max-width:760px}
-.eyebrow{font-size:12px;color:var(--accent-hover);font-weight:750;letter-spacing:1.5px;text-transform:uppercase}
-.hero h1{font-size:clamp(42px,7vw,68px);line-height:1.08;letter-spacing:-2.8px;margin:18px 0}
-.hero p{max-width:600px;color:var(--muted);font-size:16px}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
-.online{margin-top:26px;color:var(--muted);font-size:12px}
-.online-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:8px}
-.section{padding:65px 0;border-bottom:1px solid var(--border)}
-.section-heading{margin-bottom:25px}
-.section-heading h2{font-size:25px;letter-spacing:-.7px;margin:0 0 5px}
-.section-heading p{color:var(--muted);font-size:14px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.card{padding:22px;border:1px solid var(--border);background:var(--surface);border-radius:11px}
-.card h3{font-size:15px;margin:0 0 8px}
-.card p{font-size:13px;color:var(--muted);margin:0}
-.card-icon{font-size:19px;color:var(--accent-hover);margin-bottom:12px}
-.announcement-list{display:grid;gap:12px}
-.announcement-date{font-size:11px;color:var(--muted);margin-top:12px}
-.video-wrap{width:min(850px,100%);aspect-ratio:16/9;background:#08090b;border:1px solid var(--border);border-radius:11px;overflow:hidden}
-.video-wrap iframe{width:100%;height:100%;border:0}
-.download-panel{padding:30px;border:1px solid var(--border);background:var(--surface);border-radius:11px;max-width:650px}
-.release-tag{display:inline-block;padding:4px 9px;background:#29233f;color:#c6baff;border-radius:5px;font-size:11px;font-weight:700}
-.download-panel h3{margin:13px 0 5px}
-.download-panel p{font-size:13px;color:var(--muted)}
-.form{max-width:650px;display:grid;gap:12px}
-.field{width:100%;padding:12px 13px;background:#131419;border:1px solid var(--border);border-radius:8px;color:white;outline:none}
-.field:focus{border-color:var(--accent)}
-textarea.field{min-height:125px;resize:vertical}
-.status{font-size:12px;color:var(--muted);min-height:18px}
-.owner-section{margin-top:20px}
-.feedback-item{margin-top:12px}
-footer{padding:30px 0;color:var(--muted);font-size:12px}
-.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-#gate-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:transparent}
-.gate{width:min(430px,100%);padding:35px;background:var(--surface);border:1px solid var(--border);border-radius:13px;text-align:center}
-.gate .logo{margin-bottom:25px}
-.gate h1{font-size:28px;letter-spacing:-1px;margin:0 0 8px}
-.gate>p{color:var(--muted);font-size:13px;margin:0 0 23px}
-.gate .btn{width:100%;min-height:45px}
-.countdown{margin-top:12px;padding:13px;border:1px solid var(--border);border-radius:8px;text-align:left;background:#131419}
-.countdown-label{font-size:10px;color:var(--muted);letter-spacing:1px;font-weight:700}
-.countdown strong{display:block;font-size:17px;color:#d2c8ff;margin-top:3px}
-@media(max-width:760px){
- .nav-links{display:none}.grid{grid-template-columns:1fr}
- .hero{padding:70px 0}.hero h1{letter-spacing:-1.7px}
- .section{padding:48px 0}.gate{padding:27px 21px}
-}
-
-/* ANIMATED BACKGROUNDS */
-#ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.8;background:radial-gradient(ellipse at 15% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 42%),radial-gradient(ellipse at 85% 80%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 45%)}
-#ambient-bg::before,#ambient-bg::after{content:"";position:absolute;inset:-35%;opacity:0;pointer-events:none}
-body[data-bg="aurora"] #ambient-bg::before{opacity:.34;background:conic-gradient(from 30deg at 50% 50%,transparent 0 20%,var(--accent) 28%,#23d5c4 36%,transparent 48% 70%,var(--accent) 80%,transparent 90%);filter:blur(90px);animation:aurora-drift 24s ease-in-out infinite alternate}
-body[data-bg="gradient"] #ambient-bg::before{opacity:.34;background:linear-gradient(115deg,transparent 15%,var(--accent) 45%,#1ccac0 60%,transparent 85%);filter:blur(100px);animation:gradient-drift 18s ease-in-out infinite alternate}
-body[data-bg="bubbles"] #ambient-bg::before{opacity:.22;background:radial-gradient(circle at 20% 30%,var(--accent) 0 3%,transparent 3.4%),radial-gradient(circle at 70% 65%,var(--accent) 0 5%,transparent 5.4%),radial-gradient(circle at 45% 80%,#26c8ce 0 4%,transparent 4.4%);filter:blur(2px);animation:gradient-drift 22s ease-in-out infinite alternate}
-@keyframes aurora-drift{from{transform:translate3d(-5%,-3%,0) rotate(0) scale(1)}to{transform:translate3d(5%,4%,0) rotate(25deg) scale(1.15)}}
-@keyframes gradient-drift{from{transform:translate3d(-8%,3%,0) rotate(-8deg)}to{transform:translate3d(8%,-3%,0) rotate(8deg)}}
-body[data-glow="off"] .btn-primary{box-shadow:none!important}
-body[data-glow="on"] .btn-primary{box-shadow:0 0 22px color-mix(in srgb,var(--accent) 35%,transparent)}
-body[data-theme="darker"]{--bg:#030305;--surface:#0b0b10;--surface2:#121219}
-body[data-theme="glass"] .card,body[data-theme="glass"] .gate,body[data-theme="glass"] .download-panel{background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(18px)}
-body[data-transitions="off"] *,body[data-transitions="off"] *::before,body[data-transitions="off"] *::after{transition:none!important;animation-duration:0s!important}
-.settings-overlay{position:fixed;inset:0;z-index:100;background:#030308c9;backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px}
-.settings-panel{width:min(680px,100%);max-height:min(850px,92vh);overflow:auto;background:#15151d;border:1px solid #3b394b;border-radius:18px;box-shadow:0 28px 100px #000b;color:var(--text)}
-.settings-header{position:sticky;top:0;z-index:2;padding:23px 25px 18px;background:#15151df2;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
-.settings-header h2{margin:3px 0;font-size:23px;letter-spacing:-.7px}
-.settings-header p,.settings-group>p{margin:0;color:var(--muted);font-size:12px}
-.settings-kicker{font-size:10px;letter-spacing:1.5px;color:var(--accent-hover);font-weight:800}
-.settings-close{border:0;background:#292933;color:white;border-radius:9px;width:34px;height:34px;font-size:23px;cursor:pointer}
-.settings-content{padding:6px 25px 20px}
-.settings-group{padding:19px 0;border-bottom:1px solid var(--border)}
-.settings-group h3{margin:0 0 2px;font-size:15px}
-.settings-field{display:grid;gap:7px;margin-top:15px}
-.settings-field label{font-size:12px;color:#dedde7;display:flex;justify-content:space-between;gap:12px}
-.settings-field output{color:var(--accent-hover);font-variant-numeric:tabular-nums}
-.settings-field input[type="range"]{width:100%;accent-color:var(--accent)}
-.settings-field input[type="color"]{width:100%;height:39px;padding:4px;background:#101018;border:1px solid var(--border);border-radius:8px}
-.settings-check{display:flex;align-items:center;gap:10px;margin-top:13px;font-size:13px;color:#dedde7}
-.settings-check input{accent-color:var(--accent);width:16px;height:16px}
-.settings-footer{position:sticky;bottom:0;padding:14px 25px;background:#15151df2;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
-.settings-footer .status{margin-right:auto}
-.settings-footer .btn{min-height:38px}
-@media(max-width:600px){
- .settings-overlay{padding:0;place-items:end center}
- .settings-panel{max-height:94vh;border-radius:18px 18px 0 0}
- .settings-header,.settings-content{padding-left:18px;padding-right:18px}
- .settings-footer{padding:12px 18px}
- .settings-footer .status{flex-basis:100%}
- .nav-right{gap:6px}.nav-right .btn{padding:8px 10px;font-size:11px}
-}
-@media(prefers-reduced-motion:reduce){#ambient-bg::before,#ambient-bg::after{animation:none!important}}
-</style>
-</head>
-<body>
-<div id="ambient-bg" aria-hidden="true"></div>
-
-<section id="gate-screen">
- <div class="gate">
-  <div class="logo"><span>◈</span> Quest Completer</div>
-  <h1>Sign in to continue</h1>
-  <p>Sign in with Discord to access the Quest Completer website.</p>
-  <button class="btn btn-primary" id="gate-login">Continue with Discord →</button>
-  <div class="countdown">
-   <div class="countdown-label">MOBILE UNLOCK</div>
-   <strong id="mobile-countdown">Loading...</strong>
-  </div>
-  <div class="countdown">
-   <div class="countdown-label">QUEST COMPLETER BIRTHDAY</div>
-   <strong id="birthday-countdown">Loading...</strong>
-  </div>
-  <div id="gate-status" class="status"></div>
- </div>
-</section>
-
-<div id="site-content" class="hidden">
-<header>
- <div class="container">
-  <nav>
-   <a href="#home" class="logo"><span>◈</span> Quest Completer</a>
-   <div class="nav-links">
-    <a href="#about">About</a><a href="#announcements">Updates</a>
-    <a href="#tutorial">Tutorial</a><a href="#download">Download</a>
-    <a href="#feedback">Support</a>
-   </div>
-   <div class="nav-right">
-    <span id="user-label" class="status"></span>
-    <button id="settings-open" class="btn" type="button" aria-haspopup="dialog" aria-controls="settings-modal">⚙ Settings</button>
-    <button id="logout-btn" class="btn">Sign out</button>
-   </div>
-  </nav>
- </div>
-</header>
-
-<main class="container">
- <section class="hero" id="home">
-  <div class="hero-inner">
-   <div class="eyebrow">Quest Completer</div>
-   <h1>A simpler way to complete your quests.</h1>
-   <p>Welcome to Quest Completer. Find the latest release, follow the setup tutorial, and stay up to date with project announcements.</p>
-   <div class="hero-actions">
-    <a class="btn btn-primary" href="#download">Get Quest Completer →</a>
-    <a class="btn" href="#tutorial">Watch tutorial</a>
-   </div>
-   <div class="online"><span class="online-dot"></span><span id="online-count">1,000</span> people online</div>
-  </div>
- </section>
-
- <section class="section" id="about">
-  <div class="section-heading"><h2>About the project</h2><p>Everything you need to get started.</p></div>
-  <div class="grid">
-   <article class="card"><div class="card-icon">◈</div><h3>Easy to use</h3><p>A straightforward experience designed to make getting started simple.</p></article>
-   <article class="card"><div class="card-icon">▶</div><h3>Setup tutorial</h3><p>Follow the video guide for help with downloading and setup.</p></article>
-   <article class="card"><div class="card-icon">✉</div><h3>Community support</h3><p>Send feedback and keep up with the latest project updates.</p></article>
-  </div>
- </section>
-
- <section class="section" id="announcements">
-  <div class="section-heading"><h2>Latest announcements</h2><p>News and updates from Quest Completer.</p></div>
-  <div id="announcements-list" class="announcement-list"><div class="card"><p>Loading announcements...</p></div></div>
- </section>
-
- <section class="section" id="tutorial">
-  <div class="section-heading"><h2>Installation tutorial</h2><p>Watch the video guide to learn how to download Quest Completer.</p></div>
-  <div class="video-wrap">
-   <iframe src="https://www.youtube-nocookie.com/embed/GTnQceN4qFU" title="Quest Completer installation tutorial" loading="lazy" allowfullscreen></iframe>
-  </div>
- </section>
-
- <section class="section" id="download">
-  <div class="section-heading"><h2>Downloads</h2><p>Get the latest Quest Completer release.</p></div>
-  <div class="download-panel">
-   <span class="release-tag">TEMPORARILY DOWN</span>
-   <h3>Quest Completer</h3><p>Download the Windows package.</p>
-   <button class="btn btn-primary" id="download-btn">Download ZIP →</button>
-   <div id="download-status" class="status"></div>
-  </div>
- </section>
-
- <section class="section" id="feedback">
-  <div class="section-heading"><h2>Support & feedback</h2><p>Found an issue or have a suggestion? Send us a message.</p></div>
-  <form id="feedback-form" class="form">
-   <input id="feedback-subject" class="field" maxlength="100" placeholder="Subject" required>
-   <textarea id="feedback-message" class="field" maxlength="4000" placeholder="Write your feedback here..." required></textarea>
-   <div><button class="btn btn-primary" type="submit">Submit feedback</button></div>
-   <div id="feedback-status" class="status"></div>
-  </form>
- </section>
-
- <section class="section hidden" id="owner">
-  <div class="section-heading"><h2>Owner dashboard</h2><p>Private website management.</p></div>
-  <div class="card"><h3>Feedback inbox</h3><div id="owner-feedback"><p>Loading feedback...</p></div></div>
-  <div class="card owner-section">
-   <h3>Publish an announcement</h3>
-   <form id="announcement-form" class="form">
-    <input id="announcement-title" class="field" maxlength="100" placeholder="Announcement title" required>
-    <textarea id="announcement-body" class="field" maxlength="3000" placeholder="Write your announcement..." required></textarea>
-    <div><button class="btn btn-primary" type="submit">Publish announcement</button></div>
-    <div id="announcement-status" class="status"></div>
-   </form>
-  </div>
- </section>
-</main>
-
-<div id="settings-modal" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
- <section class="settings-panel">
-  <header class="settings-header">
-   <div><span class="settings-kicker">PERSONALIZE YOUR EXPERIENCE</span><h2 id="settings-title">Appearance settings</h2><p>Changes apply instantly and are saved on this device.</p></div>
-   <button id="settings-close" class="settings-close" type="button" aria-label="Close settings">×</button>
-  </header>
-  <div class="settings-content">
-   <div class="settings-group">
-    <h3>Background atmosphere</h3><p>Choose an animated backdrop.</p>
-    <div class="settings-field"><label for="setting-background">Animation style</label>
-     <select id="setting-background" class="field">
-      <option value="aurora">Aurora waves</option><option value="gradient">Moving gradient</option>
-      <option value="stars">Starfield</option><option value="particles">Floating particles</option>
-      <option value="snow">Soft snowfall</option><option value="rain">Digital rain</option>
-      <option value="bubbles">Floating bubbles</option><option value="none">No animation</option>
-     </select>
-    </div>
-    <div class="settings-field"><label for="setting-speed">Animation speed <output id="speed-value">50%</output></label><input id="setting-speed" type="range" min="0" max="100" value="50"></div>
-    <div class="settings-field"><label for="setting-density">Effect density <output id="density-value">50%</output></label><input id="setting-density" type="range" min="0" max="100" value="50"></div>
-   </div>
-   <div class="settings-group">
-    <h3>Colors & theme</h3><p>Mix and match your own color scheme.</p>
-    <div class="settings-field"><label for="setting-palette">Color preset</label>
-     <select id="setting-palette" class="field">
-      <option value="purple">Quest purple</option><option value="blue">Electric blue</option>
-      <option value="cyan">Cyber cyan</option><option value="pink">Neon pink</option>
-      <option value="green">Emerald</option><option value="red">Crimson</option>
-      <option value="orange">Sunset</option><option value="mono">Monochrome</option>
-     </select>
-    </div>
-    <div class="settings-field"><label for="setting-accent">Custom accent color</label><input id="setting-accent" type="color" value="#8b75f5"></div>
-    <div class="settings-field"><label for="setting-theme">Surface style</label>
-     <select id="setting-theme" class="field">
-      <option value="dark">Midnight dark</option><option value="darker">Pitch black</option><option value="glass">Glass panels</option>
-     </select>
-    </div>
-   </div>
-   <div class="settings-group">
-    <h3>Interface effects</h3><p>Fine-tune the look and feel.</p>
-    <label class="settings-check"><input id="setting-glow" type="checkbox" checked><span>Accent glow</span></label>
-    <label class="settings-check"><input id="setting-transparency" type="checkbox" checked><span>Transparent glass surfaces</span></label>
-    <label class="settings-check"><input id="setting-motion" type="checkbox" checked><span>Enable interface transitions</span></label>
-   </div>
-  </div>
-  <footer class="settings-footer">
-   <span id="settings-status" class="status">Your preferences save automatically.</span>
-   <button id="settings-reset" class="btn" type="button">Reset defaults</button>
-   <button id="settings-done" class="btn btn-primary" type="button">Done</button>
-  </footer>
- </section>
-</div>
-
-<footer><div class="container footer-inner"><span>© 2026 Quest Completer</span><span>Official website</span></div></footer>
-</div>
-
-<script>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101114"><link rel="icon" type="image/webp" href=""><title>Quest Completer</title><style>:root{--bg:#101114;--surface:#181a1f;--surface2:#202228;--border:#303239;--text:#f4f4f5;--muted:#a1a1aa;--accent:#8b75f5;--accent-hover:#a08fff;--green:#4ade80;}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}body>:not(#ambient-bg){position:relative;z-index:1}button,input,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.hidden{display:none!important}.container{width:min(1080px,calc(100% - 40px));margin:auto}header{height:70px;position:sticky;top:0;z-index:10;background:#101114f2;border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{font-size:18px;font-weight:750;letter-spacing:-.5px}.brand-logo{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}.brand-logo img{width:38px;height:38px;display:block;object-fit:contain;border-radius:9px;filter:drop-shadow(0 0 10px #805bff44)}.brand-logo span{color:var(--text)}.gate .brand-logo{justify-content:center;margin:0 auto 25px;font-size:17px}.gate .brand-logo img{width:54px;height:54px}.logo span{color:var(--accent)}.nav-links{display:flex;gap:25px;font-size:13px;color:var(--muted)}.nav-links a:hover{color:white}.nav-right{display:flex;align-items:center;gap:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:white;font-weight:650;font-size:13px;cursor:pointer;transition:.18s}.btn:hover{border-color:var(--accent);transform:translateY(-1px)}.btn-primary{background:var(--accent);border-color:var(--accent);color:white}.btn-primary:hover{background:var(--accent-hover)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.hero{padding:100px 0 85px;border-bottom:1px solid var(--border)}.hero-inner{max-width:760px}.eyebrow{font-size:12px;color:var(--accent-hover);font-weight:750;letter-spacing:1.5px;text-transform:uppercase}.hero h1{font-size:clamp(42px,7vw,68px);line-height:1.08;letter-spacing:-2.8px;margin:18px 0}.hero p{max-width:600px;color:var(--muted);font-size:16px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.online{margin-top:26px;color:var(--muted);font-size:12px}.online-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:8px}.section{padding:65px 0;border-bottom:1px solid var(--border)}.section-heading{margin-bottom:25px}.section-heading h2{font-size:25px;letter-spacing:-.7px;margin:0 0 5px}.section-heading p{color:var(--muted);font-size:14px;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:22px;border:1px solid var(--border);background:var(--surface);border-radius:11px}.card h3{font-size:15px;margin:0 0 8px}.card p{font-size:13px;color:var(--muted);margin:0}.card-icon{font-size:19px;color:var(--accent-hover);margin-bottom:12px}.announcement-list{display:grid;gap:12px}.announcement-date{font-size:11px;color:var(--muted);margin-top:12px}.video-wrap{width:min(850px,100%);aspect-ratio:16/9;background:#08090b;border:1px solid var(--border);border-radius:11px;overflow:hidden}.video-wrap iframe{width:100%;height:100%;border:0}.download-panel{padding:30px;border:1px solid var(--border);background:var(--surface);border-radius:11px;max-width:650px}.release-tag{display:inline-block;padding:4px 9px;background:#29233f;color:#c6baff;border-radius:5px;font-size:11px;font-weight:700}.download-panel h3{margin:13px 0 5px}.download-panel p{font-size:13px;color:var(--muted)}.form{max-width:650px;display:grid;gap:12px}.field{width:100%;padding:12px 13px;background:#131419;border:1px solid var(--border);border-radius:8px;color:white;outline:none}.field:focus{border-color:var(--accent)}textarea.field{min-height:125px;resize:vertical}.status{font-size:12px;color:var(--muted);min-height:18px}.owner-section{margin-top:20px}.feedback-item{margin-top:12px}footer{padding:30px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}#gate-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:transparent}.gate{width:min(430px,100%);padding:35px;background:var(--surface);border:1px solid var(--border);border-radius:13px;text-align:center}.gate .logo{margin-bottom:25px}.gate h1{font-size:28px;letter-spacing:-1px;margin:0 0 8px}.gate>p{color:var(--muted);font-size:13px;margin:0 0 23px}.gate .btn{width:100%;min-height:45px}.countdown{margin-top:12px;padding:13px;border:1px solid var(--border);border-radius:8px;text-align:left;background:#131419}.countdown-label{font-size:10px;color:var(--muted);letter-spacing:1px;font-weight:700}.countdown strong{display:block;font-size:17px;color:#d2c8ff;margin-top:3px}@media(max-width:760px){.nav-links{display:none}.grid{grid-template-columns:1fr}.hero{padding:70px 0}.hero h1{letter-spacing:-1.7px}.section{padding:48px 0}.gate{padding:27px 21px}}#ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.8;background:radial-gradient(ellipse at 15% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 42%),radial-gradient(ellipse at 85% 80%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 45%)}#ambient-bg::before,#ambient-bg::after{content:"";position:absolute;inset:-35%;opacity:0;pointer-events:none}body[data-bg="aurora"] #ambient-bg::before{opacity:.34;background:conic-gradient(from 30deg at 50% 50%,transparent 0 20%,var(--accent) 28%,#23d5c4 36%,transparent 48% 70%,var(--accent) 80%,transparent 90%);filter:blur(90px);animation:aurora-drift 24s ease-in-out infinite alternate}body[data-bg="gradient"] #ambient-bg::before{opacity:.34;background:linear-gradient(115deg,transparent 15%,var(--accent) 45%,#1ccac0 60%,transparent 85%);filter:blur(100px);animation:gradient-drift 18s ease-in-out infinite alternate}body[data-bg="bubbles"] #ambient-bg::before{opacity:.22;background:radial-gradient(circle at 20% 30%,var(--accent) 0 3%,transparent 3.4%),radial-gradient(circle at 70% 65%,var(--accent) 0 5%,transparent 5.4%),radial-gradient(circle at 45% 80%,#26c8ce 0 4%,transparent 4.4%);filter:blur(2px);animation:gradient-drift 22s ease-in-out infinite alternate}@keyframes aurora-drift{from{transform:translate3d(-5%,-3%,0) rotate(0) scale(1)}to{transform:translate3d(5%,4%,0) rotate(25deg) scale(1.15)}}@keyframes gradient-drift{from{transform:translate3d(-8%,3%,0) rotate(-8deg)}to{transform:translate3d(8%,-3%,0) rotate(8deg)}}body[data-glow="off"] .btn-primary{box-shadow:none!important}body[data-glow="on"] .btn-primary{box-shadow:0 0 22px color-mix(in srgb,var(--accent) 35%,transparent)}body[data-theme="darker"]{--bg:#030305;--surface:#0b0b10;--surface2:#121219}body[data-theme="glass"] .card,body[data-theme="glass"] .gate,body[data-theme="glass"] .download-panel{background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(18px)}body[data-transitions="off"] *,body[data-transitions="off"] *::before,body[data-transitions="off"] *::after{transition:none!important;animation-duration:0s!important}.settings-overlay{position:fixed;inset:0;z-index:100;background:#030308c9;backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px}.settings-panel{width:min(680px,100%);max-height:min(850px,92vh);overflow:auto;background:#15151d;border:1px solid #3b394b;border-radius:18px;box-shadow:0 28px 100px #000b;color:var(--text)}.settings-header{position:sticky;top:0;z-index:2;padding:23px 25px 18px;background:#15151df2;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.settings-header h2{margin:3px 0;font-size:23px;letter-spacing:-.7px}.settings-header p,.settings-group>p{margin:0;color:var(--muted);font-size:12px}.settings-kicker{font-size:10px;letter-spacing:1.5px;color:var(--accent-hover);font-weight:800}.settings-close{border:0;background:#292933;color:white;border-radius:9px;width:34px;height:34px;font-size:23px;cursor:pointer}.settings-content{padding:6px 25px 20px}.settings-group{padding:19px 0;border-bottom:1px solid var(--border)}.settings-group h3{margin:0 0 2px;font-size:15px}.settings-field{display:grid;gap:7px;margin-top:15px}.settings-field label{font-size:12px;color:#dedde7;display:flex;justify-content:space-between;gap:12px}.settings-field output{color:var(--accent-hover);font-variant-numeric:tabular-nums}.settings-field input[type="range"]{width:100%;accent-color:var(--accent)}.settings-field input[type="color"]{width:100%;height:39px;padding:4px;background:#101018;border:1px solid var(--border);border-radius:8px}.settings-check{display:flex;align-items:center;gap:10px;margin-top:13px;font-size:13px;color:#dedde7}.settings-check input{accent-color:var(--accent);width:16px;height:16px}.settings-footer{position:sticky;bottom:0;padding:14px 25px;background:#15151df2;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}.settings-footer .status{margin-right:auto}.settings-footer .btn{min-height:38px}@media(max-width:600px){.settings-overlay{padding:0;place-items:end center}.settings-panel{max-height:94vh;border-radius:18px 18px 0 0}.settings-header,.settings-content{padding-left:18px;padding-right:18px}.settings-footer{padding:12px 18px}.settings-footer .status{flex-basis:100%}.nav-right{gap:6px}.nav-right .btn{padding:8px 10px;font-size:11px}}@media(prefers-reduced-motion:reduce){#ambient-bg::before,#ambient-bg::after{animation:none!important}}</style></head><body><div id="ambient-bg" aria-hidden="true"></div><section id="gate-screen"><div class="gate"><div class="logo brand-logo"><img src="" alt="Quest Completer logo"><span>Quest Completer</span></div><h1>Sign in to continue</h1><p>Sign in with Discord to access the Quest Completer website.</p><button class="btn btn-primary" id="gate-login">Continue with Discord →</button><div class="countdown"><div class="countdown-label">MOBILE UNLOCK</div><strong id="mobile-countdown">Loading...</strong></div><div class="countdown"><div class="countdown-label">QUEST COMPLETER BIRTHDAY</div><strong id="birthday-countdown">Loading...</strong></div><div id="gate-status" class="status"></div></div></section><div id="site-content" class="hidden"><header><div class="container"><nav><a href="#home" class="logo brand-logo"><img src="" alt="Quest Completer logo"><span>Quest Completer</span></a><div class="nav-links"><a href="#about">About</a><a href="#announcements">Updates</a><a href="#tutorial">Tutorial</a><a href="#download">Download</a><a href="#feedback">Support</a></div><div class="nav-right"><span id="user-label" class="status"></span><button id="settings-open" class="btn" type="button" aria-haspopup="dialog" aria-controls="settings-modal">⚙ Settings</button><button id="logout-btn" class="btn">Sign out</button></div></nav></div></header><main class="container"><section class="hero" id="home"><div class="hero-inner"><div class="eyebrow">Quest Completer</div><h1>A simpler way to complete your quests.</h1><p>Welcome to Quest Completer. Find the latest release, follow the setup tutorial, and stay up to date with project announcements.</p><div class="hero-actions"><a class="btn btn-primary" href="#download">Get Quest Completer →</a><a class="btn" href="#tutorial">Watch tutorial</a></div><div class="online"><span class="online-dot"></span><span id="online-count">1,000</span> people online</div></div></section><section class="section" id="about"><div class="section-heading"><h2>About the project</h2><p>Everything you need to get started.</p></div><div class="grid"><article class="card"><div class="card-icon">◈</div><h3>Easy to use</h3><p>A straightforward experience designed to make getting started simple.</p></article><article class="card"><div class="card-icon">▶</div><h3>Setup tutorial</h3><p>Follow the video guide for help with downloading and setup.</p></article><article class="card"><div class="card-icon">✉</div><h3>Community support</h3><p>Send feedback and keep up with the latest project updates.</p></article></div></section><section class="section" id="announcements"><div class="section-heading"><h2>Latest announcements</h2><p>News and updates from Quest Completer.</p></div><div id="announcements-list" class="announcement-list"><div class="card"><p>Loading announcements...</p></div></div></section><section class="section" id="tutorial"><div class="section-heading"><h2>Installation tutorial</h2><p>Watch the video guide to learn how to download Quest Completer.</p></div><div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/GTnQceN4qFU" title="Quest Completer installation tutorial" loading="lazy" allowfullscreen></iframe></div></section><section class="section" id="download"><div class="section-heading"><h2>Downloads</h2><p>Get the latest Quest Completer release.</p></div><div class="download-panel"><span class="release-tag">LATEST RELEASE</span><h3>Quest Completer</h3><p>Download the Windows package.</p><button class="btn btn-primary" id="download-btn">Download ZIP →</button><div id="download-status" class="status"></div></div></section><section class="section" id="feedback"><div class="section-heading"><h2>Support & feedback</h2><p>Found an issue or have a suggestion? Send us a message.</p></div><form id="feedback-form" class="form"><input id="feedback-subject" class="field" maxlength="100" placeholder="Subject" required><textarea id="feedback-message" class="field" maxlength="4000" placeholder="Write your feedback here..." required></textarea><div><button class="btn btn-primary" type="submit">Submit feedback</button></div><div id="feedback-status" class="status"></div></form></section><section class="section hidden" id="owner"><div class="section-heading"><h2>Owner dashboard</h2><p>Private website management.</p></div><div class="card"><h3>Feedback inbox</h3><div id="owner-feedback"><p>Loading feedback...</p></div></div><div class="card owner-section"><h3>Publish an announcement</h3><form id="announcement-form" class="form"><input id="announcement-title" class="field" maxlength="100" placeholder="Announcement title" required><textarea id="announcement-body" class="field" maxlength="3000" placeholder="Write your announcement..." required></textarea><div><button class="btn btn-primary" type="submit">Publish announcement</button></div><div id="announcement-status" class="status"></div></form></div></section></main><div id="settings-modal" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title"><section class="settings-panel"><header class="settings-header"><div><span class="settings-kicker">PERSONALIZE YOUR EXPERIENCE</span><h2 id="settings-title">Appearance settings</h2><p>Changes apply instantly and are saved on this device.</p></div><button id="settings-close" class="settings-close" type="button" aria-label="Close settings">×</button></header><div class="settings-content"><div class="settings-group"><h3>Background atmosphere</h3><p>Choose an animated backdrop.</p><div class="settings-field"><label for="setting-background">Animation style</label><select id="setting-background" class="field"><option value="aurora">Aurora waves</option><option value="gradient">Moving gradient</option><option value="stars">Starfield</option><option value="particles">Floating particles</option><option value="snow">Soft snowfall</option><option value="rain">Digital rain</option><option value="bubbles">Floating bubbles</option><option value="none">No animation</option></select></div><div class="settings-field"><label for="setting-speed">Animation speed <output id="speed-value">50%</output></label><input id="setting-speed" type="range" min="0" max="100" value="50"></div><div class="settings-field"><label for="setting-density">Effect density <output id="density-value">50%</output></label><input id="setting-density" type="range" min="0" max="100" value="50"></div></div><div class="settings-group"><h3>Colors & theme</h3><p>Mix and match your own color scheme.</p><div class="settings-field"><label for="setting-palette">Color preset</label><select id="setting-palette" class="field"><option value="purple">Quest purple</option><option value="blue">Electric blue</option><option value="cyan">Cyber cyan</option><option value="pink">Neon pink</option><option value="green">Emerald</option><option value="red">Crimson</option><option value="orange">Sunset</option><option value="mono">Monochrome</option></select></div><div class="settings-field"><label for="setting-accent">Custom accent color</label><input id="setting-accent" type="color" value="#8b75f5"></div><div class="settings-field"><label for="setting-theme">Surface style</label><select id="setting-theme" class="field"><option value="dark">Midnight dark</option><option value="darker">Pitch black</option><option value="glass">Glass panels</option></select></div></div><div class="settings-group"><h3>Interface effects</h3><p>Fine-tune the look and feel.</p><label class="settings-check"><input id="setting-glow" type="checkbox" checked><span>Accent glow</span></label><label class="settings-check"><input id="setting-transparency" type="checkbox" checked><span>Transparent glass surfaces</span></label><label class="settings-check"><input id="setting-motion" type="checkbox" checked><span>Enable interface transitions</span></label></div></div><footer class="settings-footer"><span id="settings-status" class="status">Your preferences save automatically.</span><button id="settings-reset" class="btn" type="button">Reset defaults</button><button id="settings-done" class="btn btn-primary" type="button">Done</button></footer></section></div><footer><div class="container footer-inner"><span>© 2026 Quest Completer</span><span>Official website</span></div></footer></div><script>
+const BRAND_LOGO_DATA = "data:image/webp;base64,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-P0mXW+JAAAAAAAAAAAAAAA==";
+document.querySelectorAll(".brand-logo img").forEach(img => { img.src = BRAND_LOGO_DATA; });
+const brandFavicon = document.querySelector("link[rel=icon]");
+if (brandFavicon) brandFavicon.href = BRAND_LOGO_DATA;
 const API = "https://quest-completer-auth.traylen107.workers.dev/api";
 const $ = id => document.getElementById(id);
 let currentUser = null;
 const MOBILE_UNLOCK_AT = new Date(2026, 11, 17, 11, 59, 0);
-
 async function api(path, options = {}) {
- const response = await fetch(API + path, {
-  credentials: "include",...options,
-  headers: {"Content-Type":"application/json",...(options.headers || {})}
- });
- if (!response.ok) {
-  let message = "Request failed";
-  try { message = (await response.json()).error || message; } catch {}
-  throw new Error(message);
- }
- return response;
+const response = await fetch(API + path, {
+credentials: "include",
+...options,
+headers: {
+"Content-Type": "application/json",
+...(options.headers || {})
 }
-
+});
+if (!response.ok) {
+let message = "Request failed";
+try { message = (await response.json()).error || message; } catch {}
+throw new Error(message);
+}
+return response;
+}
 $("gate-login").onclick = () => {
- $("gate-login").disabled = true;
- $("gate-login").textContent = "Opening Discord...";
- location.href = API + "/auth/discord";
+$("gate-login").disabled = true;
+$("gate-login").textContent = "Opening Discord...";
+location.href = API + "/auth/discord";
 };
-
 function countdown(ms) {
- if (ms <= 0) return "Unlocked!";
- const days = Math.floor(ms / 86400000);
- const hours = Math.floor(ms % 86400000 / 3600000);
- const minutes = Math.floor(ms % 3600000 / 60000);
- const seconds = Math.floor(ms % 60000 / 1000);
- return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+if (ms <= 0) return "Unlocked!";
+const days = Math.floor(ms / 86400000);
+const hours = Math.floor(ms % 86400000 / 3600000);
+const minutes = Math.floor(ms % 3600000 / 60000);
+const seconds = Math.floor(ms % 60000 / 1000);
+return `${days}d ${hours}h ${minutes}m ${seconds}s`;
 }
-
 function updateCountdowns() {
- const now = new Date();
- $("mobile-countdown").textContent = countdown(MOBILE_UNLOCK_AT - now);
- let birthday = new Date(now.getFullYear(), 11, 23);
- if (now >= birthday) birthday = new Date(now.getFullYear() + 1, 11, 23);
- $("birthday-countdown").textContent = countdown(birthday - now);
+const now = new Date();
+$("mobile-countdown").textContent = countdown(MOBILE_UNLOCK_AT - now);
+let birthday = new Date(now.getFullYear(), 11, 23);
+if (now >= birthday) birthday = new Date(now.getFullYear() + 1, 11, 23);
+$("birthday-countdown").textContent = countdown(birthday - now);
 }
 updateCountdowns();
 setInterval(updateCountdowns, 1000);
-
 async function refreshSession() {
- try {
-  const data = await (await api("/me", {headers:{}})).json();
-  currentUser = data.user || null;
- } catch { currentUser = null; }
-
- $("gate-screen").classList.toggle("hidden", !!currentUser);
- $("site-content").classList.toggle("hidden", !currentUser);
-
- if (!currentUser) {
-  $("gate-login").disabled = false;
-  $("gate-login").textContent = "Continue with Discord →";
-  return;
- }
- $("user-label").textContent = currentUser.username;
- if (currentUser.isOwner) {
-  $("owner").classList.remove("hidden");
-  await loadOwnerFeedback();
- } else $("owner").classList.add("hidden");
+try {
+const data = await (await api("/me", {headers:{}})).json();
+currentUser = data.user || null;
+} catch {
+currentUser = null;
 }
-
+$("gate-screen").classList.toggle("hidden", !!currentUser);
+$("site-content").classList.toggle("hidden", !currentUser);
+if (!currentUser) {
+$("gate-login").disabled = false;
+$("gate-login").textContent = "Continue with Discord →";
+return;
+}
+$("user-label").textContent = currentUser.username;
+if (currentUser.isOwner) {
+$("owner").classList.remove("hidden");
+await loadOwnerFeedback();
+} else {
+$("owner").classList.add("hidden");
+}
+}
 $("logout-btn").onclick = async () => {
- try { await api("/logout", {method:"POST"}); }
- catch (error) { console.error(error); }
- currentUser = null;
- await refreshSession();
+try {
+await api("/logout", {method:"POST"});
+} catch (error) {
+console.error(error);
+}
+currentUser = null;
+await refreshSession();
 };
-
 async function loadAnnouncements() {
- const root = $("announcements-list");
- try {
-  const data = await (await api("/announcements", {headers:{}})).json();
-  root.replaceChildren();
-  if (!data.items || !data.items.length) {
-   const empty = document.createElement("div");
-   empty.className = "card";empty.textContent = "There are no announcements yet.";
-   root.append(empty);return;
-  }
-  for (const item of data.items) {
-   const card = document.createElement("article");card.className = "card";
-   const title = document.createElement("h3");title.textContent = item.title;
-   const message = document.createElement("p");message.textContent = item.message;
-   const date = document.createElement("div");date.className = "announcement-date";
-   date.textContent = new Date(item.created_at).toLocaleString();
-   card.append(title,message,date);root.append(card);
-  }
- } catch (error) { root.textContent = "Unable to load announcements."; }
+const root = $("announcements-list");
+try {
+const data = await (await api("/announcements", {headers:{}})).json();
+root.replaceChildren();
+if (!data.items || !data.items.length) {
+const empty = document.createElement("div");
+empty.className = "card";
+empty.textContent = "There are no announcements yet.";
+root.append(empty);
+return;
 }
-
+for (const item of data.items) {
+const card = document.createElement("article");
+card.className = "card";
+const title = document.createElement("h3");
+title.textContent = item.title;
+const message = document.createElement("p");
+message.textContent = item.message;
+const date = document.createElement("div");
+date.className = "announcement-date";
+date.textContent = new Date(item.created_at).toLocaleString();
+card.append(title, message, date);
+root.append(card);
+}
+} catch (error) {
+root.textContent = "Unable to load announcements.";
+}
+}
 $("feedback-form").onsubmit = async event => {
- event.preventDefault();$("feedback-status").textContent = "Sending feedback...";
- try {
-  await api("/feedback", {method:"POST",body:JSON.stringify({
-   subject:$("feedback-subject").value,message:$("feedback-message").value
-  })});
-  $("feedback-form").reset();
-  $("feedback-status").textContent = "Your feedback has been submitted. Thank you!";
- } catch (error) { $("feedback-status").textContent = error.message; }
+event.preventDefault();
+$("feedback-status").textContent = "Sending feedback...";
+try {
+await api("/feedback", {
+method:"POST",
+body:JSON.stringify({
+subject:$("feedback-subject").value,
+message:$("feedback-message").value
+})
+});
+$("feedback-form").reset();
+$("feedback-status").textContent = "Your feedback has been submitted. Thank you!";
+} catch (error) {
+$("feedback-status").textContent = error.message;
+}
 };
-
 async function loadOwnerFeedback() {
- const root = $("owner-feedback");root.textContent = "Loading feedback...";
- try {
-  const data = await (await api("/owner/feedback", {headers:{}})).json();
-  root.replaceChildren();
-  if (!data.items || !data.items.length) {
-   root.textContent = "No feedback has been submitted yet.";return;
-  }
-  for (const item of data.items) {
-   const card = document.createElement("article");card.className = "card feedback-item";
-   const title = document.createElement("h3");title.textContent = item.subject;
-   const message = document.createElement("p");message.textContent = item.message;
-   const details = document.createElement("div");details.className = "announcement-date";
-   details.textContent = `${item.username} • ${new Date(item.created_at).toLocaleString()}`;
-   card.append(title,message,details);root.append(card);
-  }
- } catch (error) { root.textContent = error.message; }
+const root = $("owner-feedback");
+root.textContent = "Loading feedback...";
+try {
+const data = await (await api("/owner/feedback", {headers:{}})).json();
+root.replaceChildren();
+if (!data.items || !data.items.length) {
+root.textContent = "No feedback has been submitted yet.";
+return;
 }
-
+for (const item of data.items) {
+const card = document.createElement("article");
+card.className = "card feedback-item";
+const title = document.createElement("h3");
+title.textContent = item.subject;
+const message = document.createElement("p");
+message.textContent = item.message;
+const details = document.createElement("div");
+details.className = "announcement-date";
+details.textContent = `${item.username} • ${new Date(item.created_at).toLocaleString()}`;
+card.append(title, message, details);
+root.append(card);
+}
+} catch (error) {
+root.textContent = error.message;
+}
+}
 $("announcement-form").onsubmit = async event => {
- event.preventDefault();$("announcement-status").textContent = "Publishing...";
- try {
-  await api("/owner/announcements", {method:"POST",body:JSON.stringify({
-   title:$("announcement-title").value,message:$("announcement-body").value
-  })});
-  $("announcement-form").reset();
-  $("announcement-status").textContent = "Announcement published.";
-  await loadAnnouncements();
- } catch (error) { $("announcement-status").textContent = error.message; }
+event.preventDefault();
+$("announcement-status").textContent = "Publishing...";
+try {
+await api("/owner/announcements", {
+method:"POST",
+body:JSON.stringify({
+title:$("announcement-title").value,
+message:$("announcement-body").value
+})
+});
+$("announcement-form").reset();
+$("announcement-status").textContent = "Announcement published.";
+await loadAnnouncements();
+} catch (error) {
+$("announcement-status").textContent = error.message;
+}
 };
-
 $("download-btn").onclick = async () => {
- $("download-status").textContent = "Preparing download...";
- try {
-  const response = await api("/download", {headers:{}});
-  const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;link.download = "Quest-Completer.zip";
-  document.body.append(link);link.click();link.remove();
-  URL.revokeObjectURL(url);
-  $("download-status").textContent = "Download started.";
- } catch (error) { $("download-status").textContent = error.message; }
+$("download-status").textContent = "Preparing download...";
+try {
+const response = await api("/download", {headers:{}});
+const blob = await response.blob();
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+link.href = url;
+link.download = "Quest-Completer.zip";
+document.body.append(link);
+link.click();
+link.remove();
+URL.revokeObjectURL(url);
+$("download-status").textContent = "Download started.";
+} catch (error) {
+$("download-status").textContent = error.message;
+}
 };
-
-$("online-count").textContent = (800 + Math.floor(Math.random() * 5201)).toLocaleString();
-
-/* VISITOR APPEARANCE SETTINGS */
+$("online-count").textContent =
+(800 + Math.floor(Math.random() * 5201)).toLocaleString();
+// Personal appearance settings: independent per visitor and saved locally.
 const SETTINGS_KEY = "questCompleterAppearanceV1";
-const defaultAppearance = {
- background:"aurora",speed:50,density:50,palette:"purple",
- accent:"#8b75f5",theme:"dark",glow:true,transparency:true,motion:true
-};
-const palettes = {
- purple:"#8b75f5",blue:"#478cff",cyan:"#20c9d5",pink:"#ef65b5",
- green:"#35c98a",red:"#ed5b68",orange:"#f09a45",mono:"#a4a4b5"
-};
+const defaultAppearance = {background:"aurora",speed:50,density:50,palette:"purple",accent:"#8b75f5",theme:"dark",glow:true,transparency:true,motion:true};
+const palettes = {purple:"#8b75f5",blue:"#478cff",cyan:"#20c9d5",pink:"#ef65b5",green:"#35c98a",red:"#ed5b68",orange:"#f09a45",mono:"#a4a4b5"};
 let appearance = {...defaultAppearance};
-let ambientCanvas = null,ambientCtx = null,ambientParticles = [],ambientFrame = 0;
-
-function readAppearance() {
- try { return {...defaultAppearance,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}; }
- catch { return {...defaultAppearance}; }
+let ambientCanvas = null, ambientCtx = null, ambientParticles = [], ambientFrame = 0;
+function readAppearance(){try{return {...defaultAppearance,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch{return {...defaultAppearance}}}
+function saveAppearance(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(appearance))}catch{} }
+function applyAppearance(){
+document.documentElement.style.setProperty("--accent",appearance.accent);
+document.documentElement.style.setProperty("--accent-hover",appearance.accent);
+document.body.dataset.bg=appearance.background;document.body.dataset.theme=appearance.theme;
+document.body.dataset.glow=appearance.glow?"on":"off";document.body.dataset.transitions=appearance.motion?"on":"off";
+document.body.style.setProperty("--surface",appearance.transparency?"#181a1fd9":"#181a1f");
+const bg=document.getElementById("ambient-bg");if(bg)bg.style.opacity=String(.12+appearance.density/100*.72);
+startAmbient();
 }
-function saveAppearance() {
- try { localStorage.setItem(SETTINGS_KEY,JSON.stringify(appearance)); } catch {}
+function startAmbient(){
+if(ambientFrame)cancelAnimationFrame(ambientFrame);
+if(!ambientCanvas){ambientCanvas=document.createElement("canvas");ambientCanvas.id="ambient-canvas";ambientCanvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;";document.getElementById("ambient-bg").append(ambientCanvas);ambientCtx=ambientCanvas.getContext("2d");}
+const canvas=ambientCanvas,ctx=ambientCtx,mode=appearance.background;
+canvas.width=innerWidth* Math.min(devicePixelRatio||1,1.5);canvas.height=innerHeight*Math.min(devicePixelRatio||1,1.5);
+canvas.style.width="100%";canvas.style.height="100%";ctx.setTransform(Math.min(devicePixelRatio||1,1.5),0,0,Math.min(devicePixelRatio||1,1.5),0,0);
+if(!["stars","particles","snow","rain"].includes(mode)){canvas.style.display="none";return;}canvas.style.display="block";
+const w=innerWidth,h=innerHeight,count=Math.round(12+appearance.density*1.05);
+ambientParticles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+0.5,v:0.25+Math.random()*1.1,phase:Math.random()*6.28,length:8+Math.random()*20}));
+const draw=()=>{ctx.clearRect(0,0,w,h);const color=appearance.accent;ctx.fillStyle=color;ctx.strokeStyle=color;ctx.globalAlpha=.25+appearance.density/150;
+ambientParticles.forEach(p=>{if(mode==="rain"){ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+p.length);ctx.stroke();p.y+=p.v*(1+appearance.speed/15)*4;}else{ctx.globalAlpha=mode==="stars"?.35+Math.abs(Math.sin(p.phase))*.55:.18+appearance.density/160;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(mode==="snow"?1.5:1),0,Math.PI*2);ctx.fill();p.y+=p.v*(.2+appearance.speed/35)*(mode==="snow"?1.1:1);p.x+=Math.sin(p.phase)*.25;p.phase+=.012; }if(p.y>h+25){p.y=-20;p.x=Math.random()*w;}if(p.x>w+10)p.x=0;if(p.x< -10)p.x=w;});ctx.globalAlpha=1;
+if(document.body.dataset.bg===mode&&appearance.speed>0)ambientFrame=requestAnimationFrame(draw);};
+if(appearance.speed>0)ambientFrame=requestAnimationFrame(draw);else{ctx.clearRect(0,0,w,h);}
 }
-function applyAppearance() {
- document.documentElement.style.setProperty("--accent",appearance.accent);
- document.documentElement.style.setProperty("--accent-hover",appearance.accent);
- document.body.dataset.bg = appearance.background;
- document.body.dataset.theme = appearance.theme;
- document.body.dataset.glow = appearance.glow ? "on" : "off";
- document.body.dataset.transitions = appearance.motion ? "on" : "off";
- document.body.style.setProperty("--surface",appearance.transparency?"#181a1fd9":"#181a1f");
- const bg = $("ambient-bg");
- if (bg) bg.style.opacity = String(.12 + appearance.density/100*.72);
- startAmbient();
+function syncSettingsControls(){
+$("setting-background").value=appearance.background;$("setting-speed").value=appearance.speed;$("speed-value").textContent=appearance.speed+"%";$("setting-density").value=appearance.density;$("density-value").textContent=appearance.density+"%";$("setting-palette").value=appearance.palette;$("setting-accent").value=appearance.accent;$("setting-theme").value=appearance.theme;$("setting-glow").checked=appearance.glow;$("setting-transparency").checked=appearance.transparency;$("setting-motion").checked=appearance.motion;
 }
-function startAmbient() {
- if (ambientFrame) cancelAnimationFrame(ambientFrame);
- if (!ambientCanvas) {
-  ambientCanvas = document.createElement("canvas");
-  ambientCanvas.id = "ambient-canvas";
-  ambientCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;";
-  $("ambient-bg").append(ambientCanvas);
-  ambientCtx = ambientCanvas.getContext("2d");
- }
- const canvas=ambientCanvas,ctx=ambientCtx,mode=appearance.background;
- const ratio=Math.min(devicePixelRatio||1,1.5);
- canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;
- canvas.style.width="100%";canvas.style.height="100%";
- ctx.setTransform(ratio,0,0,ratio,0,0);
- if (!["stars","particles","snow","rain"].includes(mode)) {
-  canvas.style.display="none";return;
- }
- canvas.style.display="block";
- const w=innerWidth,h=innerHeight;
- const count=Math.round(12+appearance.density*1.05);
- ambientParticles=Array.from({length:count},()=>({
-  x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+.5,
-  v:.25+Math.random()*1.1,phase:Math.random()*6.28,length:8+Math.random()*20
- }));
- const draw=()=>{
-  ctx.clearRect(0,0,w,h);
-  const color=appearance.accent;ctx.fillStyle=color;ctx.strokeStyle=color;
-  ambientParticles.forEach(p=>{
-   if(mode==="rain"){
-    ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(p.x,p.y);
-    ctx.lineTo(p.x-2,p.y+p.length);ctx.stroke();
-    p.y+=p.v*(1+appearance.speed/15)*4;
-   } else {
-    ctx.globalAlpha=mode==="stars"?.35+Math.abs(Math.sin(p.phase))*.55:.18+appearance.density/160;
-    ctx.beginPath();ctx.arc(p.x,p.y,p.r*(mode==="snow"?1.5:1),0,Math.PI*2);ctx.fill();
-    p.y+=p.v*(.2+appearance.speed/35)*(mode==="snow"?1.1:1);
-    p.x+=Math.sin(p.phase)*.25;p.phase+=.012;
-   }
-   if(p.y>h+25){p.y=-20;p.x=Math.random()*w;}
-   if(p.x>w+10)p.x=0;if(p.x< -10)p.x=w;
-  });
-  ctx.globalAlpha=1;
-  if(document.body.dataset.bg===mode&&appearance.speed>0)ambientFrame=requestAnimationFrame(draw);
- };
- if(appearance.speed>0)ambientFrame=requestAnimationFrame(draw);
- else ctx.clearRect(0,0,w,h);
-}
-function syncSettingsControls() {
- $("setting-background").value=appearance.background;
- $("setting-speed").value=appearance.speed;
- $("speed-value").textContent=appearance.speed+"%";
- $("setting-density").value=appearance.density;
- $("density-value").textContent=appearance.density+"%";
- $("setting-palette").value=appearance.palette==="custom"?"purple":appearance.palette;
- $("setting-accent").value=appearance.accent;
- $("setting-theme").value=appearance.theme;
- $("setting-glow").checked=appearance.glow;
- $("setting-transparency").checked=appearance.transparency;
- $("setting-motion").checked=appearance.motion;
-}
-function updateSetting(key,value) {
- appearance[key]=value;
- if(key==="palette"){
-  appearance.accent=palettes[value];
-  $("setting-accent").value=appearance.accent;
- }
- if(key==="accent")appearance.palette="custom";
- applyAppearance();saveAppearance();
- $("settings-status").textContent="Saved on this device.";
-}
-appearance=readAppearance();
-applyAppearance();
+function updateSetting(key,value){appearance[key]=value;if(key==="palette"){appearance.accent=palettes[value];$("setting-accent").value=appearance.accent;}if(key==="accent"){appearance.palette="custom";$("setting-palette").value="purple";}applyAppearance();saveAppearance();$("settings-status").textContent="Saved on this device.";}
+appearance=readAppearance();applyAppearance();
 syncSettingsControls();
-
-$("settings-open").onclick=()=>{
- $("settings-modal").classList.remove("hidden");
- syncSettingsControls();
-};
+$("settings-open").onclick=()=>{$("settings-modal").classList.remove("hidden");syncSettingsControls();};
 function closeSettings(){$("settings-modal").classList.add("hidden");}
-$("settings-close").onclick=closeSettings;
-$("settings-done").onclick=closeSettings;
-$("settings-modal").addEventListener("click",e=>{
- if(e.target===$("settings-modal"))closeSettings();
-});
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape")closeSettings();
-});
+$("settings-close").onclick=closeSettings;$("settings-done").onclick=closeSettings;
+$("settings-modal").addEventListener("click",e=>{if(e.target===$("settings-modal"))closeSettings();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSettings();});
 $("setting-background").onchange=e=>updateSetting("background",e.target.value);
-$("setting-speed").oninput=e=>{
- $("speed-value").textContent=e.target.value+"%";
- updateSetting("speed",Number(e.target.value));
-};
-$("setting-density").oninput=e=>{
- $("density-value").textContent=e.target.value+"%";
- updateSetting("density",Number(e.target.value));
-};
+$("setting-speed").oninput=e=>{ $("speed-value").textContent=e.target.value+"%";updateSetting("speed",Number(e.target.value)); };
+$("setting-density").oninput=e=>{ $("density-value").textContent=e.target.value+"%";updateSetting("density",Number(e.target.value)); };
 $("setting-palette").onchange=e=>updateSetting("palette",e.target.value);
 $("setting-accent").oninput=e=>updateSetting("accent",e.target.value);
 $("setting-theme").onchange=e=>updateSetting("theme",e.target.value);
 $("setting-glow").onchange=e=>updateSetting("glow",e.target.checked);
 $("setting-transparency").onchange=e=>updateSetting("transparency",e.target.checked);
 $("setting-motion").onchange=e=>updateSetting("motion",e.target.checked);
-$("settings-reset").onclick=()=>{
- appearance={...defaultAppearance};
- syncSettingsControls();applyAppearance();saveAppearance();
- $("settings-status").textContent="Defaults restored.";
-};
-window.addEventListener("resize",()=>{
- if(["stars","particles","snow","rain"].includes(appearance.background))startAmbient();
-});
-
-(async()=>{
- await refreshSession();
- if(currentUser)await loadAnnouncements();
- const params=new URLSearchParams(location.search);
- if(params.get("login")==="success"){
-  history.replaceState({},"",location.pathname);
-  await refreshSession();
-  if(currentUser)await loadAnnouncements();
- }
+$("settings-reset").onclick=()=>{appearance={...defaultAppearance};syncSettingsControls();applyAppearance();saveAppearance();$("settings-status").textContent="Defaults restored.";};
+window.addEventListener("resize",()=>{if(["stars","particles","snow","rain"].includes(appearance.background))startAmbient();});
+(async () => {
+await refreshSession();
+if (currentUser) await loadAnnouncements();
+const params = new URLSearchParams(location.search);
+if (params.get("login") === "success") {
+history.replaceState({}, "", location.pathname);
+await refreshSession();
+if (currentUser) await loadAnnouncements();
+}
 })();
-</script>
-</body>
-</html>
+</script></body></html>
