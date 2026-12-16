@@ -1,526 +1,836 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#08080d">
 <title>Quest Completer</title>
+
 <style>
 :root {
-  --bg:#050505;--panel:#0d0d0d;--panel2:#121212;
-  --border:#242424;--text:#f5f5f5;--muted:#929292;
-  --accent:#7565ff;--green:#38d98a;--red:#ff5d70;
+  --bg: #08080d;
+  --panel: #11111a;
+  --line: #29283a;
+  --muted: #a5a3b7;
+  --text: #f7f6fb;
+  --purple: #8065ff;
+  --purple2: #a78bfa;
+  --green: #39d99a;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
-a{color:inherit;text-decoration:none}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.container{width:min(1120px,92%);margin:auto}
-nav{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;border-bottom:1px solid #171717}
-.logo{font-size:19px;font-weight:800;white-space:nowrap}
-.logo span{color:var(--accent);margin-right:8px}
-.nav-links{display:flex;gap:19px;align-items:center;flex-wrap:wrap;font-size:13px;color:#aaa}
-.nav-links a:hover{color:white}
-.btn{display:inline-flex;justify-content:center;align-items:center;padding:12px 18px;border-radius:9px;border:1px solid var(--border);font-weight:700;font-size:13px;transition:.2s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
-.primary{background:var(--accent);border-color:var(--accent);color:white}
-.secondary{background:#111}
-.hero{text-align:center;padding:115px 10px 90px}
-.tag{display:inline-block;padding:8px 13px;border:1px solid #302b55;background:#15122a;color:#b8adff;border-radius:30px;font-size:12px;margin-bottom:22px}
-h1{font-size:clamp(42px,7vw,76px);letter-spacing:-4px;line-height:1.04;margin:0 0 22px}
-.hero p{max-width:610px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.8}
-.buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
-.online{display:inline-flex;align-items:center;gap:9px;margin-top:30px;color:#aaa;font-size:12px}
-.dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 12px #38d98a}
-.online strong{color:#fff;font-size:14px}
-section{padding:65px 0;scroll-margin-top:25px}
-.section-title{text-align:center;font-size:29px;letter-spacing:-1px;margin:0 0 10px}
-.section-subtitle{text-align:center;color:var(--muted);font-size:14px;margin:0 auto 30px;line-height:1.7}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card,.panel,.notice,.download-card,.feedback-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px}
-.card-icon{font-size:24px;color:#9b8fff;margin-bottom:15px}
-.card h3{margin:0 0 10px;font-size:17px}
-.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
-.notice-list{display:grid;gap:12px}
-.notice h3{margin:0 0 10px}
-.notice p{white-space:pre-wrap;color:#bbb;line-height:1.7;font-size:14px;margin:0}
-.notice small{display:block;color:#777;margin-top:15px}
-.empty{text-align:center;color:#777;border:1px dashed #333;padding:28px;border-radius:12px}
-.video-notice{padding:14px 17px;background:#171522;border:1px solid #302b55;color:#c6c0ff;border-radius:10px;font-size:13px;line-height:1.7;margin-bottom:18px}
-.video-container{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--border)}
-.video-container iframe{position:absolute;width:100%;height:100%;border:0}
-.download-card{max-width:650px;margin:auto;text-align:center;padding:38px 24px}
-.version{display:inline-block;padding:6px 12px;border:1px solid #333;background:#171717;border-radius:20px;color:#bbb;font-size:12px;margin-bottom:15px}
-.download-card h3{font-size:24px;margin:5px 0 10px}
-.download-card p{color:var(--muted);font-size:14px;margin:0 0 24px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.field{display:flex;flex-direction:column;gap:8px}
-.field.full{grid-column:1/-1}
-label{font-size:12px;color:#bbb}
-input,textarea,select{width:100%;background:#080808;color:white;border:1px solid #333;border-radius:9px;padding:12px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--accent)}
-textarea{min-height:130px;resize:vertical}
-.form-actions{display:flex;align-items:center;gap:12px;margin-top:15px;flex-wrap:wrap}
-.status{font-size:12px;color:#aaa}
-.profile{display:flex;align-items:center;gap:9px;color:#ddd;font-size:12px}
-.avatar{width:27px;height:27px;border-radius:50%;background:#222;object-fit:cover}
-.owner-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.owner-tabs button{background:#111;border:1px solid #333;color:#aaa;border-radius:8px;padding:9px 13px;font-size:12px}
-.owner-tabs button.active{background:#29234e;border-color:#7565ff;color:white}
-.owner-item{border:1px solid #292929;background:#090909;border-radius:10px;padding:16px;margin-top:10px}
-.owner-item p{white-space:pre-wrap;color:#bbb;line-height:1.6;font-size:13px}
-.owner-item small{color:#777}
-.owner-item button{margin-top:8px}
-.hidden{display:none!important}
-footer{border-top:1px solid #191919;padding:27px 0;color:#666;font-size:12px;text-align:center;margin-top:35px}
-#mobile-gate{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at top,#252044,#08080d 55%);display:flex;align-items:center;justify-content:center;padding:20px}
-.gate-card{width:min(440px,100%);background:#101014;border:1px solid #343044;border-radius:18px;padding:30px;text-align:center;box-shadow:0 20px 80px #0009}
-.gate-card h2{font-size:27px;margin:0 0 12px}
-.gate-card p{color:#aaa;font-size:13px;line-height:1.7}
-.gate-card input{margin:14px 0}
-.gate-error{color:#ff7584;min-height:18px;font-size:12px}
-#access-timer{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:500;background:#171522;border:1px solid #39315e;color:#c9c2ff;border-radius:30px;padding:9px 14px;font-size:11px;box-shadow:0 4px 20px #0008}
-#access-timer.expiring{color:#ff697c;border-color:#71303a}
-.gate-exiting{animation:gateExit .5s forwards}
-@keyframes gateExit{to{opacity:0;transform:scale(1.04);visibility:hidden}}
-.site-entering{animation:siteEnter .65s ease both}
-@keyframes siteEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media(max-width:760px){
- nav{align-items:flex-start;flex-direction:column}
- .nav-links{gap:12px}
- .hero{padding:75px 5px 55px}
- h1{letter-spacing:-2px}
- .cards{grid-template-columns:1fr}
- .form-grid{grid-template-columns:1fr}
- .field.full{grid-column:auto}
- section{padding:48px 0}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% -25%, #211448, transparent 48%), var(--bg);
+  color: var(--text);
+  font: 16px/1.6 Inter, system-ui, sans-serif;
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.hidden { display: none !important; }
+
+a { color: inherit; text-decoration: none; }
+
+.wrap {
+  width: min(1120px, calc(100% - 40px));
+  margin: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 17px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-weight: 650;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .18s;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  border-color: #6f5cce;
+}
+
+.primary {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: white;
+}
+
+.primary:hover { background: #927dff; }
+.secondary { background: #15151d; color: white; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #090910ef;
+  border-bottom: 1px solid #ffffff12;
+  backdrop-filter: blur(16px);
+}
+
+nav {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.brand b {
+  color: var(--purple2);
+  margin-right: 9px;
+}
+
+.navlinks {
+  display: flex;
+  gap: 25px;
+  color: #c4c1d2;
+  font-size: 14px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero {
+  padding: 100px 0 82px;
+  text-align: center;
+  max-width: 850px;
+  margin: auto;
+}
+
+.pill {
+  display: inline-flex;
+  border: 1px solid #44356f;
+  background: #1a1430;
+  color: #c7baff;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 12px;
+}
+
+.hero h1 {
+  font-size: clamp(48px, 8vw, 82px);
+  line-height: 1.02;
+  letter-spacing: -5px;
+  margin: 26px 0 20px;
+}
+
+.hero p {
+  max-width: 630px;
+  margin: auto;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.online {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 8px;
+}
+
+.section { padding: 58px 0; }
+
+.section-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.section-head h2 {
+  font-size: 30px;
+  margin: 0 0 7px;
+}
+
+.section-head p { color: var(--muted); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: linear-gradient(150deg, #171724, #101018);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 23px;
+}
+
+.card h3 { margin: 12px 0 7px; }
+.card p { color: var(--muted); font-size: 14px; }
+
+.video {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.download-card {
+  max-width: 650px;
+  margin: auto;
+  text-align: center;
+  background: linear-gradient(145deg, #171526, #101018);
+  border: 1px solid #3b315e;
+  border-radius: 18px;
+  padding: 32px;
+}
+
+.version {
+  color: #c7baff;
+  background: #211a3a;
+  border: 1px solid #493a78;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.feedback-form {
+  display: grid;
+  gap: 12px;
+  max-width: 650px;
+  margin: auto;
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #101018;
+  color: white;
+  font: inherit;
+}
+
+textarea.field {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 20px;
+}
+
+footer {
+  border-top: 1px solid #ffffff12;
+  padding: 28px 0;
+  color: #77758a;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 50px;
+}
+
+/* LOGGED-OUT SCREEN */
+
+#gate-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px;
+  text-align: center;
+}
+
+#gate-card {
+  width: min(560px, 100%);
+  padding: 38px 26px;
+  border: 1px solid #393052;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #171526, #0e0e16);
+  box-shadow: 0 24px 90px #0007;
+}
+
+#gate-brand {
+  font-size: 25px;
+  font-weight: 850;
+  margin-bottom: 24px;
+}
+
+#gate-brand b {
+  color: var(--purple2);
+  margin-right: 9px;
+}
+
+#gate-card h1 {
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.1;
+  margin: 0 0 10px;
+}
+
+#gate-card > p {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.countdown {
+  padding: 17px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0d0d15;
+}
+
+.countdown strong {
+  display: block;
+  color: #c7baff;
+  margin-bottom: 6px;
+}
+
+.countdown span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media(max-width:760px) {
+  .navlinks { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .hero { padding: 76px 0 58px; }
+  .hero h1 { letter-spacing: -3px; }
+  .section { padding: 42px 0; }
+}
+
+@media(max-width:520px) {
+  .countdown-grid { grid-template-columns: 1fr; }
+  #gate-card { padding: 30px 18px; }
+}
 </style>
 </head>
+
 <body>
 
-<div id="mobile-gate" class="hidden">
-  <div class="gate-card">
-    <div class="tag">QUEST COMPLETER · MOBILE ACCESS</div>
-    <h2>Early mobile access</h2>
-    <p>Enter your access key to unlock Quest Completer on this device for one hour.</p>
-    <input id="early-access-key" type="text" placeholder="Enter access key" autocomplete="off">
-    <button class="btn primary" id="unlock-button" style="width:100%">Unlock access</button>
-    <div class="gate-error" id="key-message"></div>
-    <p>Access stays unlocked on this browser until the timer expires.</p>
-  </div>
-</div>
+<!-- LOGGED-OUT VIEW -->
+<section id="gate-screen">
+  <div id="gate-card">
 
-<div id="site-container" class="container">
-<nav>
-  <a class="logo" href="#"><span>◈</span>Quest Completer</a>
-  <div class="nav-links">
-    <a href="#">Home</a>
-    <a href="#about">About</a>
-    <a href="#announcements">Announcements</a>
-    <a href="#tutorial">Tutorial</a>
-    <a href="#download">Download</a>
-    <a href="#support">Support</a>
-    <a href="https://discord.gg/2bcUT7e6jA" target="_blank" rel="noopener">Discord ↗</a>
-    <a href="https://www.youtube.com/@EXPLO1TS" target="_blank" rel="noopener">YouTube ↗</a>
-    <a class="btn secondary" id="login-button" href="https://quest-completer-auth.traylen107.workers.dev/auth/discord">Login with Discord</a>
-    <span class="profile hidden" id="profile-area"></span>
-  </div>
-</nav>
+    <div id="gate-brand"><b>◈</b>Quest Completer</div>
 
-<main>
-  <div class="hero">
-    <div class="tag">Introducing Quest Completer</div>
-    <h1>Quest completion,<br>made simple.</h1>
-    <p>A simple desktop application for Discord quest completion. Get started with Quest Completer today.</p>
-    <div class="buttons">
-      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download now →</a>
-      <a class="btn secondary" href="#about">Learn more</a>
-    </div>
-    <div class="online"><span class="dot"></span><strong id="online-count">800</strong> people online</div>
-  </div>
+    <h1>Sign in to continue</h1>
 
-  <section id="about">
-    <h2 class="section-title">Why Quest Completer?</h2>
-    <p class="section-subtitle">A straightforward experience from start to finish.</p>
-    <div class="cards">
-      <div class="card"><div class="card-icon">◈</div><h3>Simple Interface</h3><p>A clean interface, hundreds of games, and more added regularly.</p></div>
-      <div class="card"><div class="card-icon">⚡</div><h3>Easy Download</h3><p>Get started with a straightforward download process.</p></div>
-      <div class="card"><div class="card-icon">⬡</div><h3>Community</h3><p>Join the Discord for updates, announcements, and support.</p></div>
-    </div>
-  </section>
+    <p>Connect your Discord account to access Quest Completer.</p>
 
-  <section id="announcements">
-    <h2 class="section-title">Announcements</h2>
-    <p class="section-subtitle">Updates and messages from the Quest Completer team.</p>
-    <div class="notice-list" id="announcement-list"><div class="empty">Loading announcements...</div></div>
-  </section>
+    <button id="gate-login-btn" class="btn primary">
+      Continue with Discord →
+    </button>
 
-  <section id="tutorial">
-    <h2 class="section-title">Video Tutorial</h2>
-    <p class="section-subtitle">Watch the Quest Completer tutorial below.</p>
-    <div class="video-notice"><strong>ⓘ Outdated tutorial:</strong> This video was recorded before the website was created. Some steps or visuals may look different from the current version.</div>
-    <div class="video-container">
-      <iframe src="https://www.youtube-nocookie.com/embed/-bFvOrECfAs?start=1" title="Quest Completer YouTube Tutorial" loading="lazy" allowfullscreen></iframe>
-    </div>
-  </section>
+    <div class="countdown-grid">
 
-  <section id="download">
-    <h2 class="section-title">Ready to get started?</h2>
-    <p class="section-subtitle">Download the latest version.</p>
-    <div class="download-card">
-      <div class="version">Version 1.2.2</div>
-      <h3>Quest Completer</h3>
-      <p>Get the latest available release of Quest Completer.</p>
-      <a class="btn primary" href="https://github.com/traylen107/Quest-Completer/releases/download/v1.0.1/discord-quest-completer.zip">Download ZIP →</a>
-    </div>
-  </section>
-
-  <section id="support">
-    <h2 class="section-title">Support & Feedback</h2>
-    <p class="section-subtitle">Found a bug, have an idea, or need help? Send a message.</p>
-    <div class="panel">
-      <form id="feedback-form">
-        <div class="form-grid">
-          <div class="field">
-            <label for="feedback-category">Category</label>
-            <select id="feedback-category">
-              <option>Bug Report</option><option>Suggestion</option><option>Question</option><option>Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="feedback-name">Name (optional)</label>
-            <input id="feedback-name" maxlength="60" placeholder="Your name">
-          </div>
-          <div class="field full">
-            <label for="feedback-message">Your message</label>
-            <textarea id="feedback-message" maxlength="2000" required placeholder="Tell us what's on your mind..."></textarea>
-          </div>
-        </div>
-        <div class="form-actions">
-          <button class="btn primary" type="submit">Send feedback</button>
-          <span class="status" id="feedback-status"></span>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <section id="owner-dashboard" class="hidden">
-    <h2 class="section-title">Owner Dashboard</h2>
-    <p class="section-subtitle">Manage announcements and review community feedback.</p>
-    <div class="panel">
-      <div class="owner-tabs">
-        <button class="active" data-tab="owner-announcements">Post announcement</button>
-        <button data-tab="owner-feedback">Feedback inbox</button>
+      <div class="countdown">
+        <strong>📱 Mobile unlock</strong>
+        <span id="mobile-countdown">Loading...</span>
       </div>
-      <div id="owner-announcements">
-        <form id="announcement-form">
-          <div class="field">
-            <label for="announcement-title">Announcement title</label>
-            <input id="announcement-title" maxlength="100" required placeholder="What's new?">
-          </div>
-          <div class="field" style="margin-top:13px">
-            <label for="announcement-message">Announcement message</label>
-            <textarea id="announcement-message" maxlength="2000" required placeholder="Write your announcement..."></textarea>
-          </div>
-          <div class="form-actions">
-            <button class="btn primary" type="submit">Publish announcement</button>
-            <span class="status" id="announcement-status"></span>
-          </div>
-        </form>
+
+      <div class="countdown">
+        <strong>🎉 Quest Completer birthday</strong>
+        <span id="birthday-countdown">Loading...</span>
       </div>
-      <div id="owner-feedback" class="hidden">
-        <div class="form-actions">
-          <button class="btn secondary" id="refresh-feedback" type="button">Refresh inbox</button>
-          <span class="status" id="inbox-status"></span>
-        </div>
-        <div id="feedback-inbox"></div>
-      </div>
+
     </div>
-  </section>
+  </div>
+</section>
+
+<!-- LOGGED-IN VIEW -->
+<div id="authenticated-site" class="hidden">
+
+<header>
+  <div class="wrap">
+    <nav>
+
+      <a class="brand" href="#top"><b>◈</b>Quest Completer</a>
+
+      <div class="navlinks">
+        <a href="#about">About</a>
+        <a href="#announcements">Announcements</a>
+        <a href="#tutorial">Tutorial</a>
+        <a href="#download">Download</a>
+        <a href="#feedback">Support</a>
+      </div>
+
+      <div class="nav-actions">
+        <span id="user-label" class="status"></span>
+        <button id="logout-btn" class="btn secondary hidden">Sign out</button>
+      </div>
+
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+<section class="hero">
+
+  <div class="pill" id="birthday-pill">
+    Quest Completer birthday is coming 🎉
+  </div>
+
+  <h1>Quest completion,<br>made simple.</h1>
+
+  <p>
+    A simple desktop application for Discord quest completion.
+    Get started with Quest Completer today.
+  </p>
+
+  <div class="hero-actions">
+    <a class="btn primary" href="#download">Download now →</a>
+    <a class="btn secondary" href="#tutorial">Learn more</a>
+  </div>
+
+  <div class="online">
+    <span class="dot"></span>
+    <strong id="online-count">1,284</strong> people online
+  </div>
+
+</section>
+
+<section id="about" class="section">
+
+  <div class="section-head">
+    <h2>Why Quest Completer?</h2>
+    <p>A straightforward experience from start to finish.</p>
+  </div>
+
+  <div class="grid">
+
+    <article class="card">
+      <h3>◈ Simple interface</h3>
+      <p>A clean desktop experience with a searchable game list.</p>
+    </article>
+
+    <article class="card">
+      <h3>⚡ Easy to get started</h3>
+      <p>Follow the setup guide at your own pace.</p>
+    </article>
+
+    <article class="card">
+      <h3>⌘ Community support</h3>
+      <p>Join the Discord for updates, announcements, and help.</p>
+    </article>
+
+  </div>
+</section>
+
+<section id="announcements" class="section">
+  <div class="section-head">
+    <h2>Announcements</h2>
+    <p>Latest news and project updates.</p>
+  </div>
+
+  <div id="announcements-list"></div>
+</section>
+
+<section id="tutorial" class="section">
+
+  <div class="section-head">
+    <h2>Video tutorial</h2>
+    <p>Learn how to use Quest Completer.</p>
+  </div>
+
+  <div class="video">
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/-bFvOrECfAs?start=1"
+      title="Quest Completer tutorial"
+      loading="lazy"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+</section>
+
+<section id="download" class="section">
+
+  <div class="section-head">
+    <h2>Download Quest Completer</h2>
+    <p>Your download is ready.</p>
+  </div>
+
+  <div class="download-card">
+    <span class="version">Latest release</span>
+    <h3>Quest Completer for Windows</h3>
+    <p>Get the application package.</p>
+
+    <button id="download-btn" class="btn primary">
+      Download ZIP →
+    </button>
+  </div>
+
+</section>
+
+<section id="feedback" class="section">
+
+  <div class="section-head">
+    <h2>Support & feedback</h2>
+    <p>Send feedback directly to the Quest Completer team.</p>
+  </div>
+
+  <form id="feedback-form" class="feedback-form">
+
+    <input
+      class="field"
+      id="feedback-subject"
+      maxlength="100"
+      placeholder="Subject"
+      required>
+
+    <textarea
+      class="field"
+      id="feedback-message"
+      maxlength="4000"
+      placeholder="Tell us what happened or share your suggestion..."
+      required></textarea>
+
+    <button class="btn primary" type="submit">
+      Send feedback
+    </button>
+
+    <div id="feedback-status" class="status"></div>
+
+  </form>
+
+</section>
+
+<section id="owner" class="section hidden">
+
+  <div class="section-head">
+    <h2>Owner dashboard</h2>
+    <p>Private site management.</p>
+  </div>
+
+  <div class="card">
+    <h3>Feedback inbox</h3>
+    <div id="owner-feedback">Loading...</div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Post an announcement</h3>
+
+    <form id="announcement-form" class="feedback-form">
+
+      <input
+        id="announcement-title"
+        class="field"
+        maxlength="100"
+        placeholder="Announcement title"
+        required>
+
+      <textarea
+        id="announcement-body"
+        class="field"
+        maxlength="3000"
+        placeholder="Announcement message"
+        required></textarea>
+
+      <button class="btn primary" type="submit">
+        Publish announcement
+      </button>
+
+      <div id="announcement-status" class="status"></div>
+
+    </form>
+  </div>
+
+</section>
+
 </main>
 
-<footer>© 2026 Quest Completer. All rights reserved.</footer>
+<footer>
+  <div class="wrap">© 2026 Quest Completer. All rights reserved.</div>
+</footer>
+
 </div>
 
-<div id="access-timer" class="hidden">Mobile access expires in <strong id="timer-value">60:00</strong></div>
-
 <script>
-const API = "https://quest-completer-auth.traylen107.workers.dev";
-const MOBILE_KEY = "QC-EARLY-ACCESS-2026";
-const ACCESS_LENGTH = 60 * 60 * 1000;
-const EXPIRY_KEY = "qc_mobile_expiry";
-
-const ua = navigator.userAgent || "";
-const isMobile = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
-const gate = document.getElementById("mobile-gate");
-const site = document.getElementById("site-container");
-const timer = document.getElementById("access-timer");
-
-function showGate() {
-  if (!isMobile) return;
-  gate.classList.remove("hidden");
-  site.classList.add("hidden");
-  timer.classList.add("hidden");
-}
-
-function unlockMobile() {
-  const expires = Date.now() + ACCESS_LENGTH;
-  localStorage.setItem(EXPIRY_KEY, String(expires));
-  gate.classList.add("gate-exiting");
-  setTimeout(() => {
-    gate.classList.add("hidden");
-    gate.classList.remove("gate-exiting");
-    site.classList.remove("hidden");
-    site.classList.add("site-entering");
-    timer.classList.remove("hidden");
-    updateTimer();
-  }, 500);
-}
-
-function lockMobile() {
-  localStorage.removeItem(EXPIRY_KEY);
-  site.classList.add("hidden");
-  timer.classList.add("hidden");
-  document.getElementById("key-message").textContent =
-    "Your one-hour access has expired. Enter your key again.";
-  showGate();
-}
-
-function updateTimer() {
-  if (!isMobile) return;
-  const expires = Number(localStorage.getItem(EXPIRY_KEY) || 0);
-  const remaining = expires - Date.now();
-  if (remaining <= 0) {
-    lockMobile();
-    return;
-  }
-  const minutes = Math.floor(remaining / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
-  document.getElementById("timer-value").textContent =
-    `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
-  timer.classList.toggle("expiring", remaining < 60000);
-}
-
-if (isMobile) {
-  const expiry = Number(localStorage.getItem(EXPIRY_KEY) || 0);
-  if (expiry > Date.now()) {
-    site.classList.remove("hidden");
-    timer.classList.remove("hidden");
-    updateTimer();
-  } else {
-    showGate();
-  }
-  setInterval(updateTimer, 1000);
-}
-
-document.getElementById("unlock-button").addEventListener("click", () => {
-  const value = document.getElementById("early-access-key").value.trim().toUpperCase();
-  if (value === MOBILE_KEY) {
-    document.getElementById("key-message").textContent = "";
-    unlockMobile();
-  } else {
-    document.getElementById("key-message").textContent = "That access key is not correct.";
-  }
-});
-
-document.getElementById("early-access-key").addEventListener("keydown", e => {
-  if (e.key === "Enter") document.getElementById("unlock-button").click();
-});
-
-// Birthday countdown: December 23, 2026 at local midnight.
-const birthday = new Date(2026, 11, 23, 0, 0, 0);
-const birthdayTag = document.querySelector(".hero .tag");
-function updateBirthday() {
-  const distance = birthday.getTime() - Date.now();
-  if (distance <= 0) {
-    birthdayTag.textContent = "Happy Birthday, Quest Completer!";
-    return;
-  }
-  const days = Math.floor(distance / 86400000);
-  const hours = Math.floor((distance % 86400000) / 3600000);
-  const minutes = Math.floor((distance % 3600000) / 60000);
-  const seconds = Math.floor((distance % 60000) / 1000);
-  birthdayTag.textContent =
-    `Quest Completer birthday in ${days}d ${hours}h ${minutes}m ${seconds}s`;
-}
-updateBirthday();
-setInterval(updateBirthday, 1000);
-
-// Visual counter between requested bounds.
-const onlineCount = document.getElementById("online-count");
-let currentOnline = 800 + Math.floor(Math.random() * 5201);
-function updateOnline() {
-  const change = Math.floor(Math.random() * 301) - 150;
-  currentOnline = Math.max(800, Math.min(6000, currentOnline + change));
-  onlineCount.textContent = currentOnline.toLocaleString();
-}
-onlineCount.textContent = currentOnline.toLocaleString();
-setInterval(updateOnline, 15000 + Math.random() * 10000);
-
-async function api(path, options = {}) {
-  const response = await fetch(API + path, {
-    ...options,
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
-  return data;
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
-}
+const API = "/api";
+const $ = id => document.getElementById(id);
 
 let currentUser = null;
 
-async function loadAnnouncements() {
-  const list = document.getElementById("announcement-list");
-  try {
-    const data = await api("/api/announcements");
-    if (!data.announcements.length) {
-      list.innerHTML = '<div class="empty">No announcements yet. Check back later!</div>';
-      return;
+const MOBILE_UNLOCK_AT = new Date(2026, 11, 17, 11, 59, 0);
+
+async function api(path, options = {}) {
+  const response = await fetch(API + path, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
     }
-    list.innerHTML = data.announcements.map(item => `
-      <article class="notice">
-        <h3>${escapeHTML(item.title)}</h3>
-        <p>${escapeHTML(item.message)}</p>
-        <small>Posted by ${escapeHTML(item.author)} · ${new Date(item.createdAt).toLocaleString()}</small>
-      </article>`).join("");
-  } catch (error) {
-    list.innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
-  }
-}
-
-async function loadProfile() {
-  try {
-    const data = await api("/api/me");
-    if (!data.loggedIn) return;
-    currentUser = data.user;
-    document.getElementById("login-button").classList.add("hidden");
-    const profile = document.getElementById("profile-area");
-    const avatarURL = currentUser.avatar
-      ? `https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png`
-      : "";
-    profile.innerHTML = `
-      ${avatarURL ? `<img class="avatar" src="${avatarURL}" alt="">` : ""}
-      <span>${escapeHTML(currentUser.username)}${currentUser.role === "Owner" ? " · Owner" : ""}</span>
-      <button class="btn secondary" id="logout-button">Logout</button>`;
-    profile.classList.remove("hidden");
-    document.getElementById("logout-button").addEventListener("click", async () => {
-      await api("/auth/logout", { method: "POST" });
-      location.reload();
-    });
-
-    if (currentUser.role === "Owner") {
-      document.getElementById("owner-dashboard").classList.remove("hidden");
-    }
-  } catch (error) {
-    console.warn("Login status:", error.message);
-  }
-}
-
-document.getElementById("feedback-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const status = document.getElementById("feedback-status");
-  status.textContent = "Sending...";
-  try {
-    await api("/api/feedback", {
-      method: "POST",
-      body: JSON.stringify({
-        category: document.getElementById("feedback-category").value,
-        message: document.getElementById("feedback-message").value
-      })
-    });
-    status.textContent = "Feedback sent. Thank you!";
-    event.target.reset();
-  } catch (error) {
-    status.textContent = error.message;
-  }
-});
-
-document.getElementById("announcement-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const status = document.getElementById("announcement-status");
-  status.textContent = "Publishing...";
-  try {
-    await api("/api/announcements", {
-      method: "POST",
-      body: JSON.stringify({
-        title: document.getElementById("announcement-title").value,
-        message: document.getElementById("announcement-message").value
-      })
-    });
-    status.textContent = "Announcement published!";
-    event.target.reset();
-    await loadAnnouncements();
-  } catch (error) {
-    status.textContent = error.message;
-  }
-});
-
-async function loadFeedback() {
-  const inbox = document.getElementById("feedback-inbox");
-  const status = document.getElementById("inbox-status");
-  status.textContent = "Loading...";
-  try {
-    const data = await api("/api/feedback");
-    status.textContent = `${data.feedback.length} submission(s)`;
-    if (!data.feedback.length) {
-      inbox.innerHTML = '<div class="empty">Your inbox is empty.</div>';
-      return;
-    }
-    inbox.innerHTML = data.feedback.map(item => `
-      <article class="owner-item">
-        <strong>${escapeHTML(item.category)}</strong>
-        <small> · ${escapeHTML(item.username)} · ${new Date(item.createdAt).toLocaleString()}</small>
-        <p>${escapeHTML(item.message)}</p>
-        <button class="btn secondary" data-delete-feedback="${escapeHTML(item.id)}">Delete</button>
-      </article>`).join("");
-    inbox.querySelectorAll("[data-delete-feedback]").forEach(button => {
-      button.addEventListener("click", async () => {
-        if (!confirm("Delete this feedback submission?")) return;
-        try {
-          await api("/api/feedback/" + encodeURIComponent(button.dataset.deleteFeedback), {
-            method: "DELETE"
-          });
-          await loadFeedback();
-        } catch (error) {
-          status.textContent = error.message;
-        }
-      });
-    });
-  } catch (error) {
-    status.textContent = error.message;
-  }
-}
-
-document.getElementById("refresh-feedback").addEventListener("click", loadFeedback);
-
-document.querySelectorAll("[data-tab]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("[data-tab]").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
-    document.getElementById("owner-announcements").classList.toggle(
-      "hidden", button.dataset.tab !== "owner-announcements"
-    );
-    document.getElementById("owner-feedback").classList.toggle(
-      "hidden", button.dataset.tab !== "owner-feedback"
-    );
-    if (button.dataset.tab === "owner-feedback") loadFeedback();
   });
-});
 
-loadAnnouncements();
-loadProfile();
+  if (!response.ok) {
+    let message = "Request failed";
+    try {
+      message = (await response.json()).error || message;
+    } catch {}
+    throw new Error(message);
+  }
+
+  return response;
+}
+
+function startLogin() {
+  location.href = API + "/auth/discord";
+}
+
+$("gate-login-btn").onclick = startLogin;
+
+async function refreshSession() {
+  try {
+    const data = await (await api("/me", {headers:{}})).json();
+    currentUser = data.user || null;
+  } catch {
+    currentUser = null;
+  }
+
+  $("gate-screen").classList.toggle("hidden", !!currentUser);
+  $("authenticated-site").classList.toggle("hidden", !currentUser);
+
+  if (!currentUser) return;
+
+  $("user-label").textContent = currentUser.username;
+  $("logout-btn").classList.remove("hidden");
+
+  if (currentUser.isOwner) {
+    $("owner").classList.remove("hidden");
+    loadOwnerData();
+  } else {
+    $("owner").classList.add("hidden");
+  }
+}
+
+$("logout-btn").onclick = async () => {
+  try {
+    await api("/logout", {method:"POST"});
+  } finally {
+    currentUser = null;
+    await refreshSession();
+  }
+};
+
+$("download-btn").onclick = async () => {
+  try {
+    const response = await api("/download");
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Quest-Completer.zip";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+$("feedback-form").onsubmit = async event => {
+  event.preventDefault();
+
+  $("feedback-status").textContent = "Sending...";
+
+  try {
+    await api("/feedback", {
+      method: "POST",
+      body: JSON.stringify({
+        subject: $("feedback-subject").value,
+        message: $("feedback-message").value
+      })
+    });
+
+    $("feedback-form").reset();
+    $("feedback-status").textContent = "Thanks — your feedback was sent.";
+  } catch (error) {
+    $("feedback-status").textContent = error.message;
+  }
+};
+
+async function loadOwnerData() {
+  try {
+    const data = await (await api("/owner/feedback", {headers:{}})).json();
+
+    $("owner-feedback").innerHTML = "";
+
+    if (!data.items.length) {
+      $("owner-feedback").textContent = "No feedback yet.";
+      return;
+    }
+
+    for (const item of data.items) {
+      const article = document.createElement("article");
+      article.className = "card";
+
+      const heading = document.createElement("h4");
+      heading.textContent = item.subject;
+
+      const message = document.createElement("p");
+      message.textContent = item.message;
+
+      const details = document.createElement("div");
+      details.className = "status";
+      details.textContent =
+        `${item.username} • ${new Date(item.created_at).toLocaleString()}`;
+
+      article.append(heading, message, details);
+      $("owner-feedback").append(article);
+    }
+  } catch (error) {
+    $("owner-feedback").textContent = error.message;
+  }
+}
+
+$("announcement-form").onsubmit = async event => {
+  event.preventDefault();
+
+  $("announcement-status").textContent = "Publishing...";
+
+  try {
+    await api("/owner/announcements", {
+      method: "POST",
+      body: JSON.stringify({
+        title: $("announcement-title").value,
+        message: $("announcement-body").value
+      })
+    });
+
+    $("announcement-form").reset();
+    $("announcement-status").textContent = "Announcement published.";
+
+    loadAnnouncements();
+  } catch (error) {
+    $("announcement-status").textContent = error.message;
+  }
+};
+
+async function loadAnnouncements() {
+  try {
+    const data = await (await api("/announcements", {headers:{}})).json();
+    const root = $("announcements-list");
+
+    root.innerHTML = "";
+
+    if (!data.items.length) {
+      root.textContent = "No announcements yet.";
+      return;
+    }
+
+    for (const item of data.items) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = item.title;
+
+      const message = document.createElement("p");
+      message.textContent = item.message;
+
+      card.append(heading, message);
+      root.append(card);
+    }
+  } catch {}
+}
+
+function formatCountdown(ms) {
+  if (ms <= 0) return "Unlocked!";
+
+  const days = Math.floor(ms / 86400000);
+  const hours = Math.floor(ms % 86400000 / 3600000);
+  const minutes = Math.floor(ms % 3600000 / 60000);
+  const seconds = Math.floor(ms % 60000 / 1000);
+
+  return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+function updateCountdowns() {
+  const now = new Date();
+
+  $("mobile-countdown").textContent =
+    formatCountdown(MOBILE_UNLOCK_AT - now);
+
+  let birthday = new Date(now.getFullYear(), 11, 23);
+
+  if (now >= birthday) {
+    birthday = new Date(now.getFullYear() + 1, 11, 23);
+  }
+
+  const remaining = birthday - now;
+
+  $("birthday-countdown").textContent =
+    formatCountdown(remaining);
+
+  if (currentUser) {
+    $("birthday-pill").textContent =
+      `Quest Completer birthday in ${formatCountdown(remaining)} 🎉`;
+  }
+}
+
+const online = 800 + Math.floor(Math.random() * 5201);
+$("online-count").textContent = online.toLocaleString();
+
+updateCountdowns();
+setInterval(updateCountdowns, 1000);
+
+(async () => {
+  await refreshSession();
+
+  if (currentUser) {
+    await loadAnnouncements();
+  }
+
+  const params = new URLSearchParams(location.search);
+
+  if (params.get("login") === "success") {
+    history.replaceState({}, "", location.pathname);
+    await refreshSession();
+
+    if (currentUser) {
+      await loadAnnouncements();
+    }
+  }
+})();
 </script>
+
 </body>
 </html>
