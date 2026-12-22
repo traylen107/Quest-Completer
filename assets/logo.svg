@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1248">
+<defs>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="17" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="magenta" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff00ed"/><stop offset=".55" stop-color="#c000ff"/><stop offset="1" stop-color="#7900ff"/></linearGradient>
+ <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ad00dc"/><stop offset="1" stop-color="#4b00ff"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00efff"/><stop offset="1" stop-color="#008dff"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#009cff"/><stop offset="1" stop-color="#003bff"/></linearGradient>
+</defs>
+<rect width="1248" height="1248" fill="#000"/>
+<g filter="url(#glow)">
+ <path fill="url(#magenta)" d="M156 470 592 93 592 250 321 574 156 574Z"/>
+ <path fill="url(#purple)" d="M156 470 321 574 592 345 592 250Z" opacity=".88"/>
+ <path fill="url(#cyan)" d="M656 93 1092 470 1092 574 927 574 656 250Z"/>
+ <path fill="url(#blue)" d="M656 250 927 574 1092 574 656 345Z" opacity=".88"/>
+ <path fill="url(#magenta)" d="M156 603 321 603 592 826 592 1091 156 711Z"/>
+ <path fill="url(#purple)" d="M156 603 321 603 592 826 592 932 156 603Z" opacity=".78"/>
+ <path fill="url(#cyan)" d="M656 826 927 603 1092 603 1092 711 656 1091Z"/>
+ <path fill="url(#blue)" d="M656 932 1092 603 927 603 656 826Z" opacity=".8"/>
+</g></svg>
